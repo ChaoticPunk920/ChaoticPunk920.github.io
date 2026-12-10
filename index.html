@@ -1,1 +1,462 @@
 ChaoticPunk920.github.io
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aestas Chaosia | Software, AI &amp; Cybersecurity Portfolio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 14px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 54px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      max-width: 650px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061322;
+    }
+    .btn-primary:hover { opacity: 0.9; text-decoration: none; }
+
+    .btn-outline {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    .btn-outline:hover { border-color: var(--accent); text-decoration: none; }
+
+    /* Sections */
+    section { padding: 54px 0; }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .section-header h2 {
+      font-size: 1.55rem;
+      letter-spacing: -0.01em;
+    }
+
+    /* Filter Pills */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Project Grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 20px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+    }
+
+    .category-tag {
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .status-tag { color: var(--muted); }
+
+    .project-card h3 {
+      font-size: 1.18rem;
+      margin: 10px 0 6px;
+    }
+
+    .project-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .tech-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .tech-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .card-links {
+      display: flex;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Skills Grid */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .skill-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .skill-box h3 {
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+    }
+
+    .skill-box p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <div class="logo">aestas<span>.dev</span></div>
+      <div class="nav-links">
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="status-pill"><span class="dot"></span> Open to Cybersecurity, IT &amp; Software Opportunities</div>
+      <h1>Building Practical Security Tools, AI Workflows &amp; Full-Stack Apps.</h1>
+      <p>
+        I’m Aestas Chaosia—a U.S. military veteran and Cybersecurity student focused on hands-on software engineering,
+        data analysis, Linux systems, and security automation. Explore my live interactive projects and source code below.
+      </p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">Explore Projects</a>
+        <a href="https://github.com/yourusername" target="_blank" rel="noopener" class="btn btn-outline">GitHub Profile</a>
+      </div>
+    </header>
+
+    <section id="projects">
+      <div class="section-header">
+        <h2>Featured Projects</h2>
+        <div class="filters" id="filterBar">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="Cybersecurity">Cybersecurity</button>
+          <button class="filter-btn" data-filter="AI & Data">AI &amp; Data</button>
+          <button class="filter-btn" data-filter="Web & Tools">Web &amp; Tools</button>
+        </div>
+      </div>
+      <div class="projects-grid" id="projectsGrid"></div>
+    </section>
+
+    <section id="skills">
+      <div class="section-header">
+        <h2>Technical Toolkit</h2>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-box">
+          <h3>// Languages</h3>
+          <p>Python, JavaScript (ES6+), HTML5, CSS3, Bash / Shell Scripting, SQL</p>
+        </div>
+        <div class="skill-box">
+          <h3>// Cybersecurity &amp; IT</h3>
+          <p>Network Reconnaissance, Packet &amp; Log Analysis, Vulnerability Triage, Linux Administration</p>
+        </div>
+        <div class="skill-box">
+          <h3>// AI &amp; Data Science</h3>
+          <p>NumPy, scikit-learn, Matplotlib, Data Pipelines, LLM API Integration</p>
+        </div>
+        <div class="skill-box">
+          <h3>// Systems &amp; DevOps</h3>
+          <p>Ubuntu / Fedora / Arch Linux, Docker &amp; Podman, Git &amp; GitHub Pages, SMB</p>
+        </div>
+      </div>
+    </section>
+
+    <footer id="contact">
+      <div>Built by Aestas Chaosia • Hosted on GitHub Pages</div>
+      <div>
+        <a href="https://github.com/yourusername" target="_blank" rel="noopener">GitHub</a> •
+        <a href="mailto:your.email@example.com">Email Me</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // HOW TO ADD NEW PROJECTS:
+    // Copy one object below, paste it at the top of PROJECTS, and update fields.
+    // =========================================================================
+    const PROJECTS = [
+      {
+        title: "Password & Passphrase Security Analyzer",
+        category: "Cybersecurity",
+        status: "Live Tool",
+        description: "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and cryptographic passphrase generator.",
+        tech: ["JavaScript", "HTML5", "CSS3", "Entropy Math"],
+        liveUrl: "./password-checker/index.html",
+        repoUrl: "https://github.com/yourusername/yourusername.github.io"
+      },
+      {
+        title: "NetGuard Port & Service Recon Dashboard",
+        category: "Cybersecurity",
+        status: "Live Demo",
+        description: "Interactive network enumeration and firewall hardening simulator modeling Nmap service banners, CVE severity triage, and UFW mitigation.",
+        tech: ["JavaScript", "Network Security", "CVE Triage"],
+        liveUrl: "./netguard-recon/index.html",
+        repoUrl: "https://github.com/yourusername/yourusername.github.io"
+      },
+      {
+        title: "AI Phishing & Scam Email Detector",
+        category: "AI & Data",
+        status: "Next Up",
+        description: "Upcoming build: Python & NLP/LLM classifier that inspects email headers, suspicious links, and social-engineering cues.",
+        tech: ["Python", "AI / NLP", "Cyber Defense"],
+        liveUrl: "#",
+        repoUrl: "https://github.com/yourusername"
+      }
+    ];
+
+    const projectsGrid = document.getElementById("projectsGrid");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    function renderProjects(filter = "all") {
+      projectsGrid.innerHTML = "";
+      const filtered = filter === "all"
+        ? PROJECTS
+        : PROJECTS.filter(p => p.category === filter);
+
+      filtered.forEach(project => {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const liveLinkHtml = project.liveUrl && project.liveUrl !== "#"
+          ? `<a href="${project.liveUrl}" target="_blank" rel="noopener">Live Demo ↗</a>`
+          : `<span style="color: var(--muted);">In Development</span>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="category-tag">${project.category}</span>
+              <span class="status-tag">${project.status}</span>
+            </div>
+            <h3>${project.title}</h3>
+            <p>${project.description}</p>
+            <div class="tech-stack">
+              ${project.tech.map(t => `<span class="tech-pill">${t}</span>`).join("")}
+            </div>
+          </div>
+          <div class="card-links">
+            ${liveLinkHtml}
+            <a href="${project.repoUrl}" target="_blank" rel="noopener">Source Code</a>
+          </div>
+        `;
+        projectsGrid.appendChild(card);
+      });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderProjects(btn.dataset.filter);
+      });
+    });
+
+    renderProjects();
+  </script>
+</body>
+</html>
