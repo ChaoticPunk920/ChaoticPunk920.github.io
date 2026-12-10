@@ -3,552 +3,520 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aestas Chaosia's Portfolio</title>
+  <title>ChaoticPunk920 — Portfolio</title>
   <style>
     :root {
-      --bg: #0b0916;
-      --panel: #141124;
-      --card: #1c1733;
-      --border: #312754;
-      --text: #f8fafc;
-      --muted: #a39ec2;
-      --accent: #a855f7;
-      --accent-bright: #c084fc;
-      --accent-soft: rgba(168, 85, 247, 0.16);
-      --live: #22c55e;
-      --wip: #f59e0b;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #0f0a1a;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f0fa;
+      --muted: #b8aed0;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --badge-bg: rgba(139, 92, 246, 0.22);
+      --badge-border: rgba(167, 139, 250, 0.4);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
-      background: var(--bg);
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b1130 0%, var(--bg) 65%);
       color: var(--text);
-      font-family: var(--sans);
       line-height: 1.6;
-      padding: 32px 18px 64px;
+      min-height: 100vh;
     }
 
-    .container {
-      max-width: 1060px;
+    header {
+      max-width: 1120px;
       margin: 0 auto;
-      display: grid;
-      gap: 28px;
+      padding: 3.5rem 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
     }
 
-    header.hero {
-      background: linear-gradient(145deg, rgba(20, 17, 36, 0.97), rgba(35, 22, 64, 0.92));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px;
-      display: grid;
-      gap: 14px;
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      letter-spacing: -0.02em;
     }
 
-    .eyebrow {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--accent-bright);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      font-size: clamp(1.85rem, 4vw, 2.6rem);
-      line-height: 1.15;
-      font-weight: 800;
-    }
-
-    .subtitle {
+    header p {
+      margin: 0;
       color: var(--muted);
-      max-width: 72ch;
+      max-width: 640px;
       font-size: 1.05rem;
     }
 
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 6px;
+    .projects-section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
     }
 
-    .btn {
-      display: inline-flex;
+    .projects-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
       align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.92rem;
-      border-radius: 9px;
-      padding: 10px 16px;
-      border: 1px solid var(--border);
-      color: var(--text);
-      background: var(--card);
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .btn:hover {
-      border-color: var(--accent-bright);
-      transform: translateY(-1px);
-    }
-
-    .btn.primary {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-    }
-
-    .btn.primary:hover {
-      background: var(--accent-bright);
-    }
-
-    .skills-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px 28px;
-      display: grid;
-      gap: 14px;
-    }
-
-    .skills-list {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 10px 18px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .skills-list strong {
-      color: var(--text);
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 14px;
+      margin-bottom: 1rem;
     }
 
-    .section-head h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
+    .projects-toolbar h2 {
+      margin: 0;
+      font-size: 1.45rem;
     }
 
-    .sub-controls {
+    .projects-filters {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
+      gap: 0.6rem;
       align-items: center;
-      gap: 10px;
-      margin-top: 12px;
     }
 
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-btn {
-      background: var(--panel);
-      color: var(--muted);
+    .projects-filters input,
+    .projects-filters select,
+    .projects-filters button {
+      padding: 0.55rem 0.85rem;
+      border-radius: 0.5rem;
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      background: #1a122b;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .projects-filters input::placeholder {
+      color: var(--muted);
+    }
+
+    .projects-filters button {
       cursor: pointer;
     }
 
-    .filter-btn.active,
-    .filter-btn:hover {
-      background: var(--accent-soft);
-      color: var(--accent-bright);
-      border-color: var(--accent);
+    .projects-filters button:hover {
+      background: var(--surface-hover);
     }
 
-    .count-label {
-      font-family: var(--mono);
-      font-size: 0.82rem;
+    .project-count {
+      font-size: 0.95rem;
       color: var(--muted);
+      margin: 0 0 1.35rem;
     }
 
-    .grid {
+    .projects-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-      margin-top: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
     }
 
-    @media (min-width: 640px) {
-      .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
+    .project-item {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
+      gap: 0.75rem;
+      padding: 1.25rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .card-top {
+    .project-item:hover {
+      border-color: rgba(167, 139, 250, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .project-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 0.5rem;
+      font-size: 0.8rem;
     }
 
-    .category {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      color: var(--accent-bright);
-      text-transform: uppercase;
-    }
-
-    .status {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .status-live {
-      color: var(--live);
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-
-    .status-wip {
-      color: var(--wip);
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .card h3 {
-      font-size: 1.15rem;
-      margin-top: 8px;
-      line-height: 1.3;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-top: 8px;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-
-    .tag {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: #d8d4f0;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 8px;
-    }
-
-    .card-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .card-links a {
-      text-decoration: none;
-      font-size: 0.86rem;
+    .project-category {
       font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      color: var(--text);
-      background: var(--card);
+      color: var(--muted);
     }
 
-    .card-links a.demo {
+    .project-status {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      font-weight: 500;
+    }
+
+    .project-title {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .project-summary {
+      margin: 0;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      color: var(--muted);
+      flex-grow: 1;
+    }
+
+    .project-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .project-tag {
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.4rem;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .project-actions {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+
+    .project-link,
+    .project-repo {
+      display: inline-block;
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.45rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .project-link {
       background: var(--accent);
       color: #ffffff;
-      border: none;
     }
 
-    .card-links a.demo:hover {
-      background: var(--accent-bright);
+    .project-link:hover {
+      background: var(--accent-hover);
+    }
+
+    .project-repo {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .project-repo:hover {
+      background: var(--surface-hover);
     }
 
     footer {
-      text-align: center;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+      border-top: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.86rem;
-      padding-top: 12px;
-    }
-
-    footer a {
-      color: var(--accent-bright);
-      text-decoration: none;
+      font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="hero">
-      <div class="eyebrow">ChaoticPunk920 // GitHub Pages Portfolio</div>
-      <h1>Aestas Chaosia's Portfolio</h1>
-      <p class="subtitle">Including cybersecurity and networking projects, AI systems, and much more.</p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#projects">Explore Projects</a>
-        <a class="btn" href="https://github.com/ChaoticPunk920" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
-        <a class="btn" href="https://github.com/ChaoticPunk920/ChaoticPunk920.github.io" target="_blank" rel="noopener noreferrer">Repository Source</a>
-      </div>
-    </header>
+  <header>
+    <h1>ChaoticPunk920</h1>
+    <p>Client-side cybersecurity tools, networking calculators, and browser security assistants.</p>
+  </header>
 
-    <section id="skills" class="skills-panel">
-      <div class="section-head">
-        <h2>Skills &amp; Technologies Used</h2>
-        <span class="count-label">Portfolio &amp; Project Stack</span>
-      </div>
-      <ul class="skills-list">
-        <li><strong>Frontend &amp; Web:</strong> HTML5, CSS3, JavaScript (ES6+), responsive 2-column CSS Grid, interactive filtering, and client-side state</li>
-        <li><strong>Cybersecurity &amp; Triage:</strong> Password entropy &amp; crack-time estimation, phishing heuristics, IOC extraction, and log triage</li>
-        <li><strong>Networking:</strong> IPv4 subnetting &amp; CIDR planning, TCP/UDP headers &amp; flags, checksum calculation, and hex inspection</li>
-        <li><strong>AI Systems &amp; Tooling:</strong> Prompt injection rule testing, JSON report export, standalone offline HTML generation, and GitHub Pages</li>
-      </ul>
-    </section>
-
-    <section id="projects">
-      <div class="section-head">
-        <h2>Featured Projects &amp; Labs</h2>
-        <div class="filters" role="group" aria-label="Filter projects by category">
-          <button type="button" class="filter-btn active" data-category="All">All</button>
-          <button type="button" class="filter-btn" data-category="Cybersecurity">Cybersecurity</button>
-          <button type="button" class="filter-btn" data-category="Networking">Networking</button>
-          <button type="button" class="filter-btn" data-category="AI &amp; Data">AI &amp; Data</button>
+  <main>
+    <section class="projects-section" aria-labelledby="projects-heading">
+      <div class="projects-toolbar">
+        <h2 id="projects-heading">Projects</h2>
+        <div class="projects-filters">
+          <input
+            id="project-search"
+            type="search"
+            placeholder="Search projects..."
+            aria-label="Search projects"
+          />
+          <select id="category-filter" aria-label="Filter by category">
+            <option value="All">All Categories</option>
+            <option value="Cybersecurity">Cybersecurity</option>
+            <option value="Networking">Networking</option>
+            <option value="AI & Data">AI &amp; Data</option>
+          </select>
+          <select id="status-filter" aria-label="Filter by status">
+            <option value="All">All Statuses</option>
+            <option value="Completed">Completed</option>
+            <option value="Live Tool">Live Tool</option>
+            <option value="Live Demo">Live Demo</option>
+            <option value="In Progress">In Progress</option>
+          </select>
+          <button id="reset-filters" type="button">Reset</button>
         </div>
       </div>
 
-      <div class="sub-controls">
-        <div class="filters" role="group" aria-label="Filter projects by status">
-          <button type="button" class="filter-btn active" data-status="All">All Status</button>
-          <button type="button" class="filter-btn" data-status="Live">Live</button>
-          <button type="button" class="filter-btn" data-status="In Progress">In Progress</button>
-        </div>
-        <span id="projectCount" class="count-label"></span>
-      </div>
+      <p id="project-count" class="project-count" aria-live="polite">
+        Showing 0 of 0 projects
+      </p>
 
-      <div class="grid" id="projectsGrid"></div>
+      <div id="projects-grid" class="projects-grid"></div>
     </section>
+  </main>
 
-    <footer>
-      Hosted on GitHub Pages · <a href="https://github.com/ChaoticPunk920/ChaoticPunk920.github.io" target="_blank" rel="noopener noreferrer">github.com/ChaoticPunk920/ChaoticPunk920.github.io</a>
-    </footer>
-  </div>
+  <footer>
+    <p>Hosted on GitHub Pages &bull; ChaoticPunk920</p>
+  </footer>
 
   <script>
-    (function () {
-      const PROJECTS = [
-        {
-          title: "Password & Passphrase Security Analyzer",
-          category: "Cybersecurity",
-          status: "Live Tool",
-          description: "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and memorable passphrase generator.",
-          tech: ["JavaScript", "HTML5", "CSS3", "Entropy Math"],
-          liveUrl: "./password-checker/index.html",
-          repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-        },
-        {
-          title: "NetGuard Port & Service Recon Dashboard",
-          category: "Cybersecurity",
-          status: "Live Demo",
-          description: "Interactive network enumeration and firewall hardening simulator modeling service banners, CVE severity triage, and UFW mitigation.",
-          tech: ["JavaScript", "Network Security", "CVE Triage"],
-          liveUrl: "./netguard-recon/index.html",
-          repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-        },
-        {
-          title: "Phishing Message & Link Triage Analyzer",
-          category: "Cybersecurity",
-          status: "Live Tool",
-          description: "Heuristic message and URL analyzer checking urgency cues, IP-based links, risky TLDs, and credential or payment lures.",
-          tech: ["JavaScript", "Heuristic Rules", "URL Forensics"],
-          liveUrl: "./phishing-analyzer/index.html",
-          repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-        },
-        {
-          title: "IOC & Threat Indicator Extractor",
-          category: "Cybersecurity",
-          status: "Live Tool",
-          description: "Client-side indicator parser that normalizes defanged text and extracts unique IPv4s, URLs, domains, MD5/SHA hashes, and CVE IDs with JSON export.",
-          tech: ["JavaScript", "Regex Parsing", "Threat Intel"],
-          liveUrl: "./ioc-extractor/index.html",
-          repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-        },
-        {
-          title: "Subnet & CIDR Network Architecture Calculator",
-          category: "Networking",
-          status: "Live Tool",
-          description: "IPv4 CIDR planner computing network boundaries, firewall wildcard masks, bitwise prefix splits, and multi-subnet segmentation plans with JSON export.",
-          tech: ["JavaScript", "IPv4 / CIDR", "Network Architecture"],
-          liveUrl: "./subnet-architect/index.html",
-          repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-        },
-        {
-          title: "Packet Header & TCP/UDP Flow Inspector",
-          category: "Networking",
-          status: "Live Tool",
-          description: "Interactive TCP/UDP header and flow analyzer with live checksum calculation, TCP flag toggles, hex byte inspection, and triage checklist.",
-          tech: ["JavaScript", "TCP/UDP", "Hex & Checksum"],
-          liveUrl: "./packet-inspector/index.html",
-          repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-        },
-        {
-          title: "Auth & Firewall Log Triage Lab (v0.1 Starter)",
-          category: "Cybersecurity",
-          status: "In Progress",
-          description: "Starter log parser counting failed logins, firewall blocks, and accepted sessions; planned expansion adds IP frequency alerts and exports.",
-          tech: ["JavaScript", "Log Parsing", "SOC Triage"],
-          liveUrl: "./log-triage-lab/index.html",
-          repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-        },
-        {
-          title: "Prompt Injection Defense Sandbox (v0.1 Starter)",
-          category: "AI & Data",
-          status: "In Progress",
-          description: "Starter guardrail tester flagging instruction overrides, system prompt extraction lures, and secret requests; planned expansion adds custom rules.",
-          tech: ["JavaScript", "AI Safety", "Guardrail Rules"],
-          liveUrl: "./prompt-guard-sandbox/index.html",
-          repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-        }
-        {
-          title: "Tech Teacher & Scam Guard",
-          category: "AI & Data",
-          status: "In Progress",
-          summary: "Single-file browser assistant with plain-language tech walkthroughs, local message risk checks, and browser-scoped watch and leak checks after manual searches.",
-          stack: ["HTML5", "CSS3", "Vanilla JS", "Browser Watch"],
-          url: "./safe-tech-guide/index.html",
-          repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io/tree/main/safe-tech-guide"
-        },
-      ];
+    const PROJECTS = [
+      {
+        title: "Tech Teacher & Scam Guard",
+        category: "AI & Data",
+        status: "Completed",
+        summary:
+          "Single-file browser assistant with plain-language tech walkthroughs, local message risk checks, and browser-scoped watch and leak checks after manual searches.",
+        stack: ["HTML5", "CSS3", "Vanilla JS", "Browser Watch"],
+        url: "./safe-tech-guide/index.html",
+        repoUrl:
+          "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io/tree/main/safe-tech-guide"
+      },
+      {
+        title: "Password & Passphrase Security Analyzer",
+        category: "Cybersecurity",
+        status: "Live Tool",
+        summary:
+          "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and memorable passphrase generator.",
+        stack: ["JavaScript", "HTML5", "CSS3", "Entropy Math"],
+        url: "./password-checker/index.html",
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+      },
+      {
+        title: "NetGuard Port & Service Recon Dashboard",
+        category: "Cybersecurity",
+        status: "Live Demo",
+        summary:
+          "Interactive network enumeration and firewall hardening simulator modeling service banners, CVE severity triage, and UFW mitigation.",
+        stack: ["JavaScript", "Network Security", "CVE Triage"],
+        url: "./netguard-recon/index.html",
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+      },
+      {
+        title: "Phishing Message & Link Triage Analyzer",
+        category: "Cybersecurity",
+        status: "Live Tool",
+        summary:
+          "Heuristic message and URL analyzer checking urgency cues, IP-based links, risky TLDs, and credential or payment lures.",
+        stack: ["JavaScript", "Heuristic Rules", "URL Forensics"],
+        url: "./phishing-analyzer/index.html",
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+      },
+      {
+        title: "IOC & Threat Indicator Extractor",
+        category: "Cybersecurity",
+        status: "Live Tool",
+        summary:
+          "Client-side indicator parser that normalizes defanged text and extracts unique IPv4s, URLs, domains, MD5/SHA hashes, and CVE IDs with JSON export.",
+        stack: ["JavaScript", "Regex Parsing", "Threat Intel"],
+        url: "./ioc-extractor/index.html",
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+      },
+      {
+        title: "Subnet & CIDR Network Architecture Calculator",
+        category: "Networking",
+        status: "Live Tool",
+        summary:
+          "IPv4 CIDR planner computing network boundaries, firewall wildcard masks, bitwise prefix splits, and multi-subnet segmentation plans with JSON export.",
+        stack: ["JavaScript", "IPv4 / CIDR", "Network Architecture"],
+        url: "./subnet-architect/index.html",
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+      },
+      {
+        title: "Packet Header & TCP/UDP Flow Inspector",
+        category: "Networking",
+        status: "Live Tool",
+        summary:
+          "Interactive TCP/UDP header and flow analyzer with live checksum calculation, TCP flag toggles, hex byte inspection, and triage checklist.",
+        stack: ["JavaScript", "TCP/UDP", "Hex & Checksum"],
+        url: "./packet-inspector/index.html",
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+      },
+      {
+        title: "Auth & Firewall Log Triage Lab (v0.1 Starter)",
+        category: "Cybersecurity",
+        status: "In Progress",
+        summary:
+          "Starter log parser counting failed logins, firewall blocks, and accepted sessions; planned expansion adds IP frequency alerts and exports.",
+        stack: ["JavaScript", "Log Parsing", "SOC Triage"],
+        url: "./log-triage-lab/index.html",
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+      },
+      {
+        title: "Prompt Injection Defense Sandbox (v0.1 Starter)",
+        category: "AI & Data",
+        status: "In Progress",
+        summary:
+          "Starter guardrail tester flagging instruction overrides, system prompt extraction lures, and secret requests; planned expansion adds custom rules.",
+        stack: ["JavaScript", "AI Safety", "Guardrail Rules"],
+        url: "./prompt-guard-sandbox/index.html",
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+      }
+    ];
 
-      const projectsGrid = document.getElementById("projectsGrid");
-      const projectCount = document.getElementById("projectCount");
-      const categoryButtons = Array.from(document.querySelectorAll("[data-category]"));
-      const statusButtons = Array.from(document.querySelectorAll("[data-status]"));
+    const PORTFOLIO_CONFIG = {
+      countSelector: "#project-count",
+      gridSelector: "#projects-grid",
+      searchSelector: "#project-search",
+      categorySelector: "#category-filter",
+      statusSelector: "#status-filter",
+      resetSelector: "#reset-filters",
+      emptyMessage: "<p>No projects match the current filter.</p>"
+    };
 
-      let activeCategory = "All";
-      let activeStatus = "All";
+    const viewState = {
+      search: "",
+      category: "all",
+      status: "all"
+    };
 
-      function syncActiveButtons() {
-        categoryButtons.forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.category === activeCategory);
-        });
-        statusButtons.forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.status === activeStatus);
+    function escapeText(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function matchesProject(project) {
+      if (project.hidden === true) return false;
+
+      const term = viewState.search.trim().toLowerCase();
+      const projectCategory = String(project.category || "").toLowerCase();
+      const projectStatus = String(project.status || "").toLowerCase();
+
+      const matchesCategory =
+        viewState.category === "all" || projectCategory === viewState.category;
+
+      const matchesStatus =
+        viewState.status === "all" || projectStatus === viewState.status;
+
+      const haystack = [
+        project.title,
+        project.summary,
+        project.category,
+        project.status,
+        Array.isArray(project.stack) ? project.stack.join(" ") : ""
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      const matchesSearch = !term || haystack.includes(term);
+
+      return matchesCategory && matchesStatus && matchesSearch;
+    }
+
+    function formatProjectCard(project) {
+      const title = escapeText(project.title);
+      const summary = escapeText(project.summary);
+      const category = escapeText(project.category || "General");
+      const status = escapeText(project.status || "Completed");
+      const url = escapeText(project.url || "");
+      const repoUrl = escapeText(project.repoUrl || "");
+
+      const stackMarkup = Array.isArray(project.stack)
+        ? project.stack
+            .map((item) => `<span class="project-tag">${escapeText(item)}</span>`)
+            .join("")
+        : "";
+
+      const actionsMarkup = [
+        url ? `<a class="project-link" href="${url}">Open</a>` : "",
+        repoUrl
+          ? `<a class="project-repo" href="${repoUrl}" target="_blank" rel="noopener noreferrer">Source</a>`
+          : ""
+      ]
+        .filter(Boolean)
+        .join("");
+
+      return `
+        <article class="project-item" data-category="${category}" data-status="${status}">
+          <div class="project-meta">
+            <span class="project-category">${category}</span>
+            <span class="project-status">${status}</span>
+          </div>
+          <h3 class="project-title">${title}</h3>
+          <p class="project-summary">${summary}</p>
+          <div class="project-stack">${stackMarkup}</div>
+          ${actionsMarkup ? `<div class="project-actions">${actionsMarkup}</div>` : ""}
+        </article>
+      `;
+    }
+
+    function renderCounter(visible, total) {
+      const countEl = document.querySelector(PORTFOLIO_CONFIG.countSelector);
+      if (!countEl) return;
+      const label = total === 1 ? "project" : "projects";
+      countEl.textContent = `Showing ${visible} of ${total} ${label}`;
+    }
+
+    function renderPortfolio() {
+      const visibleProjects = PROJECTS.filter(matchesProject);
+      renderCounter(visibleProjects.length, PROJECTS.length);
+
+      const gridEl = document.querySelector(PORTFOLIO_CONFIG.gridSelector);
+      if (!gridEl) return;
+
+      gridEl.innerHTML =
+        visibleProjects.length > 0
+          ? visibleProjects.map(formatProjectCard).join("")
+          : PORTFOLIO_CONFIG.emptyMessage;
+    }
+
+    function setupListeners() {
+      const searchEl = document.querySelector(PORTFOLIO_CONFIG.searchSelector);
+      const categoryEl = document.querySelector(PORTFOLIO_CONFIG.categorySelector);
+      const statusEl = document.querySelector(PORTFOLIO_CONFIG.statusSelector);
+      const resetEl = document.querySelector(PORTFOLIO_CONFIG.resetSelector);
+
+      if (searchEl) {
+        searchEl.addEventListener("input", (event) => {
+          viewState.search = event.target.value || "";
+          renderPortfolio();
         });
       }
 
-      function renderProjects() {
-        if (!projectsGrid) return;
-        syncActiveButtons();
-
-        const filtered = PROJECTS.filter(project => {
-          const matchCategory = activeCategory === "All" || project.category === activeCategory;
-          const isWip = String(project.status).toLowerCase().includes("progress");
-          const statusGroup = isWip ? "In Progress" : "Live";
-          const matchStatus = activeStatus === "All" || statusGroup === activeStatus;
-          return matchCategory && matchStatus;
+      if (categoryEl) {
+        categoryEl.addEventListener("change", (event) => {
+          const val = String(event.target.value || "all").toLowerCase();
+          viewState.category = val === "all" ? "all" : val;
+          renderPortfolio();
         });
-
-        if (projectCount) {
-          projectCount.textContent = `Showing ${filtered.length} of ${PROJECTS.length} projects`;
-        }
-
-        if (!filtered.length) {
-          projectsGrid.innerHTML = `
-            <article class="card">
-              <div>
-                <h3>No matching projects</h3>
-                <p>No projects match both <strong>${activeCategory}</strong> and <strong>${activeStatus}</strong>.</p>
-              </div>
-              <div class="card-links">
-                <button type="button" class="btn primary" id="resetFiltersBtn">Reset Filters</button>
-              </div>
-            </article>
-          `;
-          const resetBtn = document.getElementById("resetFiltersBtn");
-          if (resetBtn) {
-            resetBtn.addEventListener("click", () => {
-              activeCategory = "All";
-              activeStatus = "All";
-              renderProjects();
-            });
-          }
-          return;
-        }
-
-        projectsGrid.innerHTML = filtered.map(project => {
-          const isWip = String(project.status).toLowerCase().includes("progress");
-          const statusClass = isWip ? "status-wip" : "status-live";
-          const tagsHtml = (project.tech || []).map(t => `<span class="tag">${t}</span>`).join("");
-
-          return `
-            <article class="card">
-              <div>
-                <div class="card-top">
-                  <span class="category">${project.category}</span>
-                  <span class="status ${statusClass}">${project.status}</span>
-                </div>
-                <h3>${project.title}</h3>
-                <p>${project.description}</p>
-                <div class="tags">${tagsHtml}</div>
-              </div>
-              <div class="card-links">
-                <a class="demo" href="${project.liveUrl}">Open Demo</a>
-                <a href="${project.repoUrl}" target="_blank" rel="noopener noreferrer">Repo</a>
-              </div>
-            </article>
-          `;
-        }).join("");
       }
 
-      categoryButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeCategory = btn.dataset.category;
-          renderProjects();
+      if (statusEl) {
+        statusEl.addEventListener("change", (event) => {
+          const val = String(event.target.value || "all").toLowerCase();
+          viewState.status = val === "all" ? "all" : val;
+          renderPortfolio();
         });
-      });
-
-      statusButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeStatus = btn.dataset.status;
-          renderProjects();
-        });
-      });
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", renderProjects);
-      } else {
-        renderProjects();
       }
-    })();
+
+      if (resetEl) {
+        resetEl.addEventListener("click", () => {
+          viewState.search = "";
+          viewState.category = "all";
+          viewState.status = "all";
+          if (searchEl) searchEl.value = "";
+          if (categoryEl) categoryEl.value = "All";
+          if (statusEl) statusEl.value = "All";
+          renderPortfolio();
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setupListeners();
+      renderPortfolio();
+    });
   </script>
 </body>
 </html>
