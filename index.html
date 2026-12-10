@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* Deep purple design tokens for ChaoticPunk920 portfolio */
+    /* Deep purple design system tokens */
     :root {
       --bg: #0b0916;
       --panel: #141124;
@@ -40,12 +40,17 @@
       font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.6;
       background-image:
-        radial-gradient(circle at 18% 8%, rgba(168, 85, 247, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 15%, rgba(192, 132, 252, 0.08), transparent 32%);
+        radial-gradient(circle at 15% 8%, rgba(168, 85, 247, 0.16), transparent 36%),
+        radial-gradient(circle at 86% 14%, rgba(192, 132, 252, 0.09), transparent 34%);
     }
 
     .font-mono-code {
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .hero-panel {
+      background: linear-gradient(145deg, rgba(20, 17, 36, 0.98), rgba(28, 23, 51, 0.94));
+      border: 1px solid var(--border);
     }
 
     .surface-panel {
@@ -53,98 +58,102 @@
       border: 1px solid var(--border);
     }
 
-    .surface-card {
-      background-color: var(--card);
-      border: 1px solid var(--border);
-    }
-
-    .hero-box {
-      background: linear-gradient(145deg, rgba(20, 17, 36, 0.98), rgba(35, 22, 64, 0.92));
-      border: 1px solid var(--border);
-    }
-
     .text-muted-purple {
       color: var(--muted);
     }
 
-    .accent-pill-btn {
+    .btn-accent {
       background-color: var(--accent);
       color: #ffffff;
-      transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+      border: 1px solid transparent;
+      transition: background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
     }
 
-    .accent-pill-btn:hover {
+    .btn-accent:hover {
       background-color: var(--accent-bright);
       transform: translateY(-1px);
-      box-shadow: 0 8px 24px -6px rgba(168, 85, 247, 0.45);
+      box-shadow: 0 10px 24px -8px rgba(168, 85, 247, 0.5);
     }
 
-    .secondary-pill-btn {
+    .btn-secondary {
       background-color: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
     }
 
-    .secondary-pill-btn:hover {
-      border-color: var(--accent-bright);
+    .btn-secondary:hover {
       background-color: var(--accent-soft);
+      border-color: var(--accent-bright);
       transform: translateY(-1px);
     }
 
-    .filter-pill {
+    .filter-btn {
       background-color: var(--panel);
       color: var(--muted);
       border: 1px solid var(--border);
-      transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
-    .filter-pill:hover {
+    .filter-btn:hover {
+      background-color: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent-bright);
-      background-color: var(--accent-soft);
     }
 
-    .filter-pill.is-active {
+    .filter-btn.is-active {
       background-color: var(--accent-soft);
-      color: var(--accent-bright);
       border-color: var(--accent);
+      color: var(--accent-bright);
+    }
+
+    /* Strict 2-column layout above 640px, 1 column below 640px */
+    #projectsGrid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 641px) {
+      #projectsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .project-card {
-      background-color: var(--panel);
+      background-color: var(--card);
       border: 1px solid var(--border);
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      transition: border-color 0.18s ease, transform 0.18s ease;
     }
 
     .project-card:hover {
-      border-color: var(--accent);
+      border-color: var(--accent-bright);
       transform: translateY(-2px);
     }
 
-    .status-live {
+    .badge-live {
       color: var(--live);
       background-color: rgba(34, 197, 94, 0.14);
       border: 1px solid rgba(34, 197, 94, 0.35);
     }
 
-    .status-wip {
+    .badge-wip {
       color: var(--wip);
       background-color: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
-    .tech-chip {
-      background-color: var(--card);
+    .tech-pill {
+      background-color: var(--panel);
       border: 1px solid var(--border);
-      color: #dfd9fa;
+      color: #e2dcf9;
     }
   </style>
 </head>
 <body class="px-4 py-8 sm:px-6 lg:px-8">
   <div class="mx-auto flex w-full max-w-6xl flex-col gap-8">
-    <!-- Hero Header -->
-    <header class="hero-box rounded-2xl p-6 sm:p-9">
+    <!-- Hero Section -->
+    <header id="hero" class="hero-panel rounded-2xl p-6 sm:p-9">
       <div class="flex flex-col gap-4">
         <span class="font-mono-code text-xs font-semibold uppercase tracking-widest text-[#c084fc]">
           ChaoticPunk920 // GitHub Pages Portfolio
@@ -153,12 +162,12 @@
           Cybersecurity, AI Safety &amp; Systems Labs
         </h1>
         <p class="max-w-3xl text-base text-muted-purple sm:text-[1.05rem]">
-          Self-contained browser utilities, defensive security analyzers, network calculators, and AI guardrail sandboxes built as single-file applications.
+          Client-side security analyzers, network architecture calculators, threat intelligence extractors, and AI guardrail sandboxes built as single-file browser applications.
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-3">
           <a
             href="#projects"
-            class="accent-pill-btn inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold no-underline"
+            class="btn-accent inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold no-underline"
           >
             Explore Projects
           </a>
@@ -166,7 +175,7 @@
             href="https://github.com/ChaoticPunk920"
             target="_blank"
             rel="noopener noreferrer"
-            class="secondary-pill-btn inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold no-underline"
+            class="btn-secondary inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold no-underline"
           >
             GitHub Profile
           </a>
@@ -174,7 +183,7 @@
             href="https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
             target="_blank"
             rel="noopener noreferrer"
-            class="secondary-pill-btn inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold no-underline"
+            class="btn-secondary inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold no-underline"
           >
             Repository Source
           </a>
@@ -182,26 +191,26 @@
       </div>
     </header>
 
-    <!-- All Projects Section -->
-    <section id="projects" aria-labelledby="projects-heading" class="flex flex-col gap-4">
+    <!-- Projects Section -->
+    <section id="projects" aria-labelledby="projects-title" class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 id="projects-heading" class="text-2xl font-bold tracking-tight text-white">
+          <h2 id="projects-title" class="text-2xl font-bold tracking-tight text-white">
             Projects &amp; Labs
           </h2>
           <p class="text-sm text-muted-purple">
-            Filter all client-side tools by domain category or build status.
+            Browse all 7 single-file modules by category or build status.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by category">
-          <button type="button" data-category="All" class="filter-pill is-active rounded-full px-4 py-1.5 text-sm font-semibold">
+          <button type="button" data-category="All" class="filter-btn is-active rounded-full px-4 py-1.5 text-sm font-semibold">
             All
           </button>
-          <button type="button" data-category="Cybersecurity" class="filter-pill rounded-full px-4 py-1.5 text-sm font-semibold">
+          <button type="button" data-category="Cybersecurity" class="filter-btn rounded-full px-4 py-1.5 text-sm font-semibold">
             Cybersecurity
           </button>
-          <button type="button" data-category="AI &amp; Data" class="filter-pill rounded-full px-4 py-1.5 text-sm font-semibold">
+          <button type="button" data-category="AI &amp; Data" class="filter-btn rounded-full px-4 py-1.5 text-sm font-semibold">
             AI &amp; Data
           </button>
         </div>
@@ -209,13 +218,13 @@
 
       <div class="surface-panel flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by status">
-          <button type="button" data-status="All" class="filter-pill is-active rounded-full px-3.5 py-1 text-xs font-semibold sm:text-sm">
+          <button type="button" data-status="All" class="filter-btn is-active rounded-full px-3.5 py-1 text-xs font-semibold sm:text-sm">
             All Status
           </button>
-          <button type="button" data-status="Live" class="filter-pill rounded-full px-3.5 py-1 text-xs font-semibold sm:text-sm">
+          <button type="button" data-status="Live" class="filter-btn rounded-full px-3.5 py-1 text-xs font-semibold sm:text-sm">
             Live
           </button>
-          <button type="button" data-status="In Progress" class="filter-pill rounded-full px-3.5 py-1 text-xs font-semibold sm:text-sm">
+          <button type="button" data-status="In Progress" class="filter-btn rounded-full px-3.5 py-1 text-xs font-semibold sm:text-sm">
             In Progress
           </button>
         </div>
@@ -224,7 +233,7 @@
         </span>
       </div>
 
-      <div id="projectsGrid" class="mt-1 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
+      <div id="projectsGrid"></div>
     </section>
 
     <!-- Footer -->
@@ -246,7 +255,7 @@
 
   <script>
     /**
-     * Complete catalog of all 7 portfolio projects rendered directly on the main page.
+     * All 7 portfolio projects for ChaoticPunk920.
      */
     const PROJECTS = [
       {
@@ -254,7 +263,7 @@
         category: "Cybersecurity",
         status: "Live Tool",
         description:
-          "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern checker, generator, and standalone HTML download.",
+          "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern checker, passphrase generator, and standalone HTML download.",
         tech: ["JavaScript", "Entropy Math", "Web Crypto"],
         liveUrl: "./password-checker/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
@@ -325,82 +334,82 @@
     let activeStatus = "All";
 
     /**
-     * Normalizes a project's status string into either "In Progress" or "Live".
+     * Maps any project status label to "In Progress" or "Live".
      */
-    function getStatusGroup(statusText) {
-      return String(statusText || "").toLowerCase().includes("progress")
+    function normalizeStatusGroup(statusValue) {
+      return String(statusValue || "").toLowerCase().includes("progress")
         ? "In Progress"
         : "Live";
     }
 
     /**
-     * Updates active states on category and status filter buttons.
+     * Synchronizes active styling across category and status filter buttons.
      */
-    function updateFilterButtonStates() {
-      document.querySelectorAll("[data-category]").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.category === activeCategory);
+    function syncFilterButtons() {
+      document.querySelectorAll("[data-category]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.category === activeCategory);
       });
 
-      document.querySelectorAll("[data-status]").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.status === activeStatus);
+      document.querySelectorAll("[data-status]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.status === activeStatus);
       });
     }
 
     /**
-     * Creates a single project card element using safe DOM APIs.
+     * Builds a single project card element safely without HTML string injection.
      */
-    function createProjectCardElement(project) {
-      const article = document.createElement("article");
-      article.className = "project-card flex flex-col justify-between gap-5 rounded-2xl p-6";
+    function buildProjectCard(project) {
+      const card = document.createElement("article");
+      card.className = "project-card flex flex-col justify-between gap-5 rounded-2xl p-6";
 
-      const topBody = document.createElement("div");
+      const contentBlock = document.createElement("div");
 
-      const metaRow = document.createElement("div");
-      metaRow.className = "flex items-center justify-between gap-2";
+      const topBar = document.createElement("div");
+      topBar.className = "flex items-center justify-between gap-2";
 
-      const categorySpan = document.createElement("span");
-      categorySpan.className = "font-mono-code text-xs font-semibold uppercase tracking-wider text-[#c084fc]";
-      categorySpan.textContent = project.category;
+      const categoryLabel = document.createElement("span");
+      categoryLabel.className = "font-mono-code text-xs font-semibold uppercase tracking-wider text-[#c084fc]";
+      categoryLabel.textContent = project.category;
 
-      const isWip = getStatusGroup(project.status) === "In Progress";
-      const statusSpan = document.createElement("span");
-      statusSpan.className = `${
-        isWip ? "status-wip" : "status-live"
+      const isWip = normalizeStatusGroup(project.status) === "In Progress";
+      const statusBadge = document.createElement("span");
+      statusBadge.className = `${
+        isWip ? "badge-wip" : "badge-live"
       } font-mono-code rounded-full px-2.5 py-0.5 text-xs font-semibold`;
-      statusSpan.textContent = project.status;
+      statusBadge.textContent = project.status;
 
-      metaRow.appendChild(categorySpan);
-      metaRow.appendChild(statusSpan);
+      topBar.appendChild(categoryLabel);
+      topBar.appendChild(statusBadge);
 
-      const titleEl = document.createElement("h3");
-      titleEl.className = "mt-3 text-lg font-bold leading-snug text-white";
-      titleEl.textContent = project.title;
+      const title = document.createElement("h3");
+      title.className = "mt-3 text-lg font-bold leading-snug text-white";
+      title.textContent = project.title;
 
-      const descEl = document.createElement("p");
-      descEl.className = "mt-2 text-sm text-muted-purple";
-      descEl.textContent = project.description;
+      const description = document.createElement("p");
+      description.className = "mt-2 text-sm text-muted-purple";
+      description.textContent = project.description;
 
-      const tagsWrap = document.createElement("div");
-      tagsWrap.className = "mt-4 flex flex-wrap gap-1.5";
-      (Array.isArray(project.tech) ? project.tech : []).forEach((techLabel) => {
-        const chip = document.createElement("span");
-        chip.className = "tech-chip font-mono-code rounded-md px-2.5 py-1 text-xs";
-        chip.textContent = techLabel;
-        tagsWrap.appendChild(chip);
+      const techList = document.createElement("div");
+      techList.className = "mt-4 flex flex-wrap gap-1.5";
+      (Array.isArray(project.tech) ? project.tech : []).forEach((item) => {
+        const pill = document.createElement("span");
+        pill.className = "tech-pill font-mono-code rounded-md px-2.5 py-1 text-xs";
+        pill.textContent = item;
+        techList.appendChild(pill);
       });
 
-      topBody.appendChild(metaRow);
-      topBody.appendChild(titleEl);
-      topBody.appendChild(descEl);
-      topBody.appendChild(tagsWrap);
+      contentBlock.appendChild(topBar);
+      contentBlock.appendChild(title);
+      contentBlock.appendChild(description);
+      contentBlock.appendChild(techList);
 
-      const actionsRow = document.createElement("div");
-      actionsRow.className = "flex flex-wrap items-center gap-2.5 border-t border-[#312754] pt-4";
+      const linkBar = document.createElement("div");
+      linkBar.className = "flex flex-wrap items-center gap-2.5 border-t border-[#312754] pt-4";
 
       const demoLink = document.createElement("a");
       demoLink.href = project.liveUrl;
       demoLink.className =
-        "accent-pill-btn inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold no-underline sm:text-sm";
+        "btn-accent inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold no-underline sm:text-sm";
       demoLink.textContent = "Open Demo";
 
       const repoLink = document.createElement("a");
@@ -408,108 +417,110 @@
       repoLink.target = "_blank";
       repoLink.rel = "noopener noreferrer";
       repoLink.className =
-        "secondary-pill-btn inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold no-underline sm:text-sm";
+        "btn-secondary inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold no-underline sm:text-sm";
       repoLink.textContent = "Repo";
 
-      actionsRow.appendChild(demoLink);
-      actionsRow.appendChild(repoLink);
+      linkBar.appendChild(demoLink);
+      linkBar.appendChild(repoLink);
 
-      article.appendChild(topBody);
-      article.appendChild(actionsRow);
-      return article;
+      card.appendChild(contentBlock);
+      card.appendChild(linkBar);
+      return card;
     }
 
     /**
-     * Creates a Reset Filters card when no projects match the current filter pair.
+     * Builds an empty-state card with a Reset Filters button.
      */
-    function createEmptyStateCard() {
-      const emptyCard = document.createElement("article");
-      emptyCard.className = "project-card flex flex-col justify-between gap-5 rounded-2xl p-6 md:col-span-2 lg:col-span-3";
+    function buildEmptyStateCard() {
+      const card = document.createElement("article");
+      card.className = "project-card flex flex-col justify-between gap-5 rounded-2xl p-6";
+      card.style.gridColumn = "1 / -1";
 
-      const textWrap = document.createElement("div");
+      const textGroup = document.createElement("div");
       const heading = document.createElement("h3");
       heading.className = "text-lg font-bold text-white";
       heading.textContent = "No matching projects";
 
-      const message = document.createElement("p");
-      message.className = "mt-2 text-sm text-muted-purple";
-      message.textContent = `No projects match Category "${activeCategory}" and Status "${activeStatus}".`;
+      const detail = document.createElement("p");
+      detail.className = "mt-2 text-sm text-muted-purple";
+      detail.textContent = `No projects match Category "${activeCategory}" and Status "${activeStatus}".`;
 
-      textWrap.appendChild(heading);
-      textWrap.appendChild(message);
+      textGroup.appendChild(heading);
+      textGroup.appendChild(detail);
 
-      const actionWrap = document.createElement("div");
-      actionWrap.className = "flex items-center gap-3";
+      const buttonRow = document.createElement("div");
+      buttonRow.className = "flex items-center gap-3";
 
-      const resetBtn = document.createElement("button");
-      resetBtn.type = "button";
-      resetBtn.id = "resetFiltersBtn";
-      resetBtn.className = "accent-pill-btn inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold";
-      resetBtn.textContent = "Reset Filters";
-      resetBtn.addEventListener("click", () => {
+      const resetButton = document.createElement("button");
+      resetButton.type = "button";
+      resetButton.id = "resetFiltersBtn";
+      resetButton.className = "btn-accent inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold";
+      resetButton.textContent = "Reset Filters";
+      resetButton.addEventListener("click", () => {
         activeCategory = "All";
         activeStatus = "All";
         renderProjects();
       });
 
-      actionWrap.appendChild(resetBtn);
-      emptyCard.appendChild(textWrap);
-      emptyCard.appendChild(actionWrap);
-      return emptyCard;
+      buttonRow.appendChild(resetButton);
+      card.appendChild(textGroup);
+      card.appendChild(buttonRow);
+      return card;
     }
 
     /**
-     * Filters and renders all matching projects into #projectsGrid.
+     * Filters PROJECTS by activeCategory and activeStatus, updates #projectCount,
+     * and renders cards or the empty state into #projectsGrid.
      */
     function renderProjects() {
       try {
-        const gridEl = document.getElementById("projectsGrid");
-        const countEl = document.getElementById("projectCount");
-        if (!gridEl) return;
+        const grid = document.getElementById("projectsGrid");
+        const countDisplay = document.getElementById("projectCount");
+        if (!grid) return;
 
-        updateFilterButtonStates();
+        syncFilterButtons();
 
-        const filtered = PROJECTS.filter((project) => {
-          const matchesCategory =
+        const matches = PROJECTS.filter((project) => {
+          const categoryOk =
             activeCategory === "All" || project.category === activeCategory;
-          const matchesStatus =
-            activeStatus === "All" || getStatusGroup(project.status) === activeStatus;
-          return matchesCategory && matchesStatus;
+          const statusOk =
+            activeStatus === "All" || normalizeStatusGroup(project.status) === activeStatus;
+          return categoryOk && statusOk;
         });
 
-        if (countEl) {
-          countEl.textContent = `Showing ${filtered.length} of ${PROJECTS.length} projects`;
+        if (countDisplay) {
+          countDisplay.textContent = `Showing ${matches.length} of ${PROJECTS.length} projects`;
         }
 
-        gridEl.replaceChildren();
+        grid.replaceChildren();
 
-        if (filtered.length === 0) {
-          gridEl.appendChild(createEmptyStateCard());
+        if (matches.length === 0) {
+          grid.appendChild(buildEmptyStateCard());
           return;
         }
 
-        filtered.forEach((project) => {
-          gridEl.appendChild(createProjectCardElement(project));
+        matches.forEach((project) => {
+          grid.appendChild(buildProjectCard(project));
         });
-      } catch (error) {
-        console.error("Failed to render projects:", error);
+      } catch (err) {
+        console.error("Error rendering projects:", err);
       }
     }
 
     /**
-     * Wires click handlers for all category and status filter buttons.
+     * Attaches event listeners to category and status filter controls.
      */
-    function initPortfolioFilters() {
-      document.querySelectorAll("[data-category]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeCategory = btn.dataset.category || "All";
+    function initializeFilters() {
+      document.querySelectorAll("[data-category]").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeCategory = button.dataset.category || "All";
           renderProjects();
         });
       });
 
-      document.querySelectorAll("[data-status]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeStatus = btn.dataset.status || "All";
+      document.querySelectorAll("[data-status]").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeStatus = button.dataset.status || "All";
           renderProjects();
         });
       });
@@ -518,9 +529,9 @@
     }
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initPortfolioFilters);
+      document.addEventListener("DOMContentLoaded", initializeFilters);
     } else {
-      initPortfolioFilters();
+      initializeFilters();
     }
   </script>
 </body>
