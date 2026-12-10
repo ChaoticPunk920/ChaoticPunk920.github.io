@@ -379,52 +379,52 @@
     // Copy one object below, paste it at the top of PROJECTS, and update fields.
     // =========================================================================
     const PROJECTS = [
-      {
-        title: "Password & Passphrase Security Analyzer",
-        category: "Cybersecurity",
-        status: "Live Tool",
-        description: "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and cryptographic passphrase generator.",
-        tech: ["JavaScript", "HTML5", "CSS3", "Entropy Math"],
-        liveUrl: "./password-checker/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-      },
-      {
-        title: "NetGuard Port & Service Recon Dashboard",
-        category: "Cybersecurity",
-        status: "Live Demo",
-        description: "Interactive network enumeration and firewall hardening simulator modeling Nmap service banners, CVE severity triage, and UFW mitigation.",
-        tech: ["JavaScript", "Network Security", "CVE Triage"],
-        liveUrl: "./netguard-recon/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-      },
-      {
-        title: "AI Phishing & Scam Email Detector",
-        category: "AI & Data",
-        status: "Next Up",
-        description: "Upcoming build: Python & NLP/LLM classifier that inspects email headers, suspicious links, and social-engineering cues.",
-        tech: ["Python", "AI / NLP", "Cyber Defense"],
-        liveUrl: "#",
-        repoUrl: "https://github.com/ChaoticPunk920"
-      }
-      {
-        title: "Auth & Firewall Log Triage Lab (v0.1 Starter)",
-        category: "Cybersecurity",
-        status: "In Progress",
-        description: "Starter log classifier for failed logins, UFW blocks, and accepted sessions; planned expansion adds IP frequency alerts and report export.",
-        tech: ["JavaScript", "Log Parsing", "SOC Triage"],
-        liveUrl: "./log-triage-lab/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-      }
-      {
-        title: "Prompt Injection Defense Sandbox (v0.1 Starter)",
-        category: "AI & Data",
-        status: "In Progress",
-        description: "Starter guardrail tester flagging instruction overrides, prompt extraction, and secret lures; planned expansion adds custom rules and benchmark suites.",
-        tech: ["JavaScript", "AI Safety", "Guardrail Rules"],
-        liveUrl: "./prompt-guard-sandbox/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-      }
-    ];
+  {
+    title: "Password & Passphrase Security Analyzer",
+    category: "Cybersecurity",
+    status: "Live Tool",
+    description: "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and memorable passphrase generator.",
+    tech: ["JavaScript", "HTML5", "CSS3", "Entropy Math"],
+    liveUrl: "./password-checker/index.html",
+    repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+  },
+  {
+    title: "NetGuard Port & Service Recon Dashboard",
+    category: "Cybersecurity",
+    status: "Live Demo",
+    description: "Interactive network enumeration and firewall hardening simulator modeling service banners, CVE severity triage, and UFW mitigation.",
+    tech: ["JavaScript", "Network Security", "CVE Triage"],
+    liveUrl: "./netguard-recon/index.html",
+    repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+  },
+  {
+    title: "Phishing Message & Link Triage Analyzer",
+    category: "Cybersecurity",
+    status: "Live Tool",
+    description: "Heuristic message and URL analyzer checking urgency cues, IP-based links, risky TLDs, and credential or payment lures.",
+    tech: ["JavaScript", "Heuristic Rules", "URL Forensics"],
+    liveUrl: "./phishing-analyzer/index.html",
+    repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+  },
+  {
+    title: "Auth & Firewall Log Triage Lab (v0.1 Starter)",
+    category: "Cybersecurity",
+    status: "In Progress",
+    description: "Starter log parser counting failed logins, firewall blocks, and accepted sessions; planned expansion adds IP frequency alerts and exports.",
+    tech: ["JavaScript", "Log Parsing", "SOC Triage"],
+    liveUrl: "./log-triage-lab/index.html",
+    repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+  },
+  {
+    title: "Prompt Injection Defense Sandbox (v0.1 Starter)",
+    category: "AI & Data",
+    status: "In Progress",
+    description: "Starter guardrail tester flagging instruction overrides, system prompt extraction lures, and secret requests; planned expansion adds custom rules.",
+    tech: ["JavaScript", "AI Safety", "Guardrail Rules"],
+    liveUrl: "./prompt-guard-sandbox/index.html",
+    repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+  }
+];
 
     const projectsGrid = document.getElementById("projectsGrid");
     const filterButtons = document.querySelectorAll(".filter-btn");
