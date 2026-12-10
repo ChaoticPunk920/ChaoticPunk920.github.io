@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tech Teacher &amp; Scam Guard | Aestas Chaosia's Portfolio</title>
+  <style>
+    :root {
+      --bg: #0b0916;
+      --panel: #141124;
+      --card: #1c1733;
+      --border: #312754;
+      --text: #f8fafc;
+      --muted: #a39ec2;
+      --accent: #a855f7;
+      --accent-bright: #c084fc;
+      --accent-soft: rgba(168, 85, 247, 0.16);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      padding: 28px 18px 64px;
+      font-size: 16px;
+    }
+
+    body.large-text {
+      font-size: 19px;
+      line-height: 1.75;
+    }
+
+    body.large-text h1 {
+      font-size: clamp(2rem, 4.5vw, 2.8rem);
+    }
+
+    body.large-text h2 {
+      font-size: 1.5rem;
+    }
+
+    body.large-text .btn,
+    body.large-text .chip-btn,
+    body.large-text textarea,
+    body.large-text .step-box,
+    body.large-text .result-box,
+    body.large-text li {
+      font-size: 1.05rem;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    header.panel,
+    section.panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 3.8vw, 2.35rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    h2 {
+      font-size: 1.28rem;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-bright);
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-bright);
+    }
+
+    .btn.active-toggle {
+      background: var(--accent-soft);
+      border-color: var(--accent-bright);
+      color: var(--accent-bright);
+    }
+
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover,
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-bright);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .step-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--accent-bright);
+      font-weight: 700;
+    }
+
+    .guardrail-box {
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.94rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.96rem;
+      line-height: 1.55;
+      padding: 14px;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 1px;
+    }
+
+    .result-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .risk-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .risk-safe {
+      color: var(--ok);
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .risk-caution {
+      color: var(--warn);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .risk-high {
+      color: var(--bad);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    ul.clean-list {
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.94rem;
+    }
+
+    pre.json-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #e2dcf9;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-banner {
+      font-size: 0.88rem;
+      color: var(--accent-bright);
+      min-height: 1.2em;
+    }
+
+    .watch-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .watch-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .nudge-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: #fde68a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    footer a {
+      color: var(--accent-bright);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="panel">
+      <div class="top-bar">
+        <a class="btn" href="../index.html">&larr; Portfolio</a>
+        <div class="btn-row" aria-label="Text size and export controls">
+          <button type="button" class="btn active-toggle" id="textNormalBtn">Normal Text</button>
+          <button type="button" class="btn" id="textLargeBtn">Large Text</button>
+          <button type="button" class="btn primary" id="downloadStandaloneBtn">Download Standalone (.html)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="eyebrow">AI Systems // Guided &amp; Scam-Safe Assistance</div>
+        <h1>Tech Teacher &amp; Scam Guard</h1>
+        <p class="muted" style="margin-top: 8px; max-width: 72ch;">
+          A patient, plain-language helper designed for older adults, beginners, and anyone who finds technology stressful. It walks through everyday tasks step by step and helps spot scams before you click, pay, or share private information.
+        </p>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="walkthroughTitle">
+      <div class="top-bar">
+        <h2 id="walkthroughTitle">1. Step-by-Step Plain-Language Walkthroughs</h2>
+        <span class="muted" style="font-size: 0.86rem;">Choose a topic to view calm steps</span>
+      </div>
+
+      <div class="scenario-tabs" role="group" aria-label="Walkthrough topics">
+        <button type="button" class="chip-btn active" data-scenario="popup">Fake "Virus" Pop-Up</button>
+        <button type="button" class="chip-btn" data-scenario="textlink">Suspicious Delivery Text</button>
+        <button type="button" class="chip-btn" data-scenario="password">Safer Passwords &amp; Logins</button>
+        <button type="button" class="chip-btn" data-scenario="remote">Fake Tech / Bank Call</button>
+      </div>
+
+      <div id="scenarioDetail" class="result-box"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="checkerTitle">
+      <div class="top-bar">
+        <h2 id="checkerTitle">2. Paste a Message or Situation to Check Safely</h2>
+        <div class="btn-row">
+          <button type="button" class="chip-btn" data-sample="scamCall">Example: Urgent Refund Call</button>
+          <button type="button" class="chip-btn" data-sample="safeNote">Example: Family Photo Link</button>
+        </div>
+      </div>
+
+      <p class="muted" style="font-size: 0.92rem;">
+        Paste a text message, email, pop-up wording, or question below. Everything runs locally in your browser—nothing is sent to an external server.
+      </p>
+
+      <textarea id="messageInput" placeholder="Example: 'Your bank account is locked! Click this link within 1 hour or call 800-555-0199 and share your 6-digit code...'"></textarea>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="checkSafetyBtn">Check Safety &amp; Get Steps</button>
+        <button type="button" class="btn" id="copySummaryBtn">Copy Safety Summary</button>
+        <button type="button" class="btn" id="clearCheckerBtn">Clear</button>
+      </div>
+
+      <div id="safetyResult" class="result-box"></div>
+
+      <div style="display: grid; gap: 8px; margin-top: 4px;">
+        <div class="top-bar">
+          <span class="eyebrow">Structured Safety Summary (JSON)</span>
+          <button type="button" class="btn" id="copyJsonBtn" style="padding: 6px 12px; font-size: 0.82rem;">Copy JSON</button>
+        </div>
+        <pre id="jsonOutput" class="json-box"></pre>
+      </div>
+
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="browserWatchTitle">
+      <div class="top-bar">
+        <h2 id="browserWatchTitle">3. Browser Watch &amp; Periodic Leak Check</h2>
+        <span id="watchStateBadge" class="risk-badge risk-safe">Watching Browser Session</span>
+      </div>
+
+      <p class="muted" style="font-size: 0.92rem;">
+        Stays strictly inside this browser page and watches your current typed/pasted text and active tab state. A web page cannot access other programs or files on your computer without your explicit action, and any search only runs when you press the search button.
+      </p>
+
+      <div class="watch-box">
+        <div class="watch-meta">
+          <span><strong>Active Tab Title:</strong> <span id="watchTabTitle">Tech Teacher &amp; Scam Guard</span></span>
+          <span><strong>Last Check:</strong> <span id="watchLastCheck">Not checked yet</span></span>
+        </div>
+
+        <div id="watchFindings" style="font-size: 0.9rem;"></div>
+
+        <div id="periodicNudgeBox" class="nudge-banner" style="display: none;">
+          <span id="periodicNudgeText">It has been a little while since your last check. Would you like to double-check your current text for any accidental leaks?</span>
+          <button type="button" class="btn" id="runPeriodicCheckBtn" style="padding: 6px 12px; font-size: 0.84rem;">Check Now</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn" id="toggleWatchBtn">Pause Browser Watch</button>
+          <button type="button" class="btn primary" id="searchSafetyBtn">Search &amp; Check for Leaks Now</button>
+          <button type="button" class="btn" id="dismissNudgeBtn">Dismiss Reminder</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Aestas Chaosia's Portfolio · <a href="../index.html">Back to Main Page</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SCENARIOS = {
+        popup: {
+          title: 'Fake "Your Computer Is Infected" Browser Pop-Up',
+          summary: 'Scammers use loud alerts or locked-looking browser windows with a fake support phone number to trick you into calling or paying.',
+          steps: [
+            'Take a slow breath—a web page pop-up cannot permanently break your computer just by appearing.',
+            'Do not call the phone number shown on the screen and do not download any "security" program from the pop-up.',
+            'Close the pop-up tab (or press Ctrl+W / Cmd+W; if stuck, restart your device normally).',
+            'If you still feel uneasy, talk with a trusted family member or friend before changing any settings.'
+          ],
+          guardrail: 'Golden Rule: Real security tools do not demand an urgent phone call, gift card, or remote-control access to fix an alert.'
+        },
+        textlink: {
+          title: 'Unexpected Text About a Missed Delivery or Account Problem',
+          summary: 'Messages claiming a package could not be delivered or an account will close soon often lead to lookalike payment or login pages.',
+          steps: [
+            'Pause before tapping any link inside a text message—even if the wording sounds polite or urgent.',
+            'Open your web browser or official app yourself and go to the real company website you already know.',
+            'Check your order or account status there instead of trusting the link in the text.',
+            'Delete the suspicious text and block the sender if you do not recognize it.'
+          ],
+          guardrail: 'Golden Rule: When a message rushes you to click or pay right away, step back and check from your own bookmark or app.'
+        },
+        password: {
+          title: 'Creating & Keeping Passwords Without Getting Locked Out',
+          summary: 'You do not need a confusing tangle of random symbols you cannot remember—clear, separate passwords keep your accounts much safer.',
+          steps: [
+            'Use a different password for important accounts like email, banking, and health portals.',
+            'Combine three or four everyday words you can picture easily (for example: Harbor-Candle-42-Map).',
+            'Write reminders down safely at home out of plain sight—never share login codes sent to your phone.',
+            'If a site asks for a password out of nowhere via an email link, close the link and open the site yourself.'
+          ],
+          guardrail: 'Golden Rule: Never share a one-time login code (2FA/verification code) with anyone—even someone claiming to be from support.'
+        },
+        remote: {
+          title: 'Someone Calling or Messaging Claiming to Be Bank or Tech Support',
+          summary: 'Scammers often pretend to be from your bank, government agency, or tech support to get remote access or move money to "keep it safe."',
+          steps: [
+            'If a call or message makes you nervous or asks you to install a screen-sharing/remote app, hang up or close the chat.',
+            'Look up the real phone number on the back of your bank card or official statement—not a number given in the message.',
+            'Call that trusted number on a separate line or wait a few minutes to verify whether anything is real.',
+            'Never move money to a "safe account" or buy gift cards/crypto at someone else’s direction.'
+          ],
+          guardrail: 'Golden Rule: Legitimate banks and support teams will not pressure you into secret transfers or installing remote-control tools.'
+        }
+      };
+
+      const SAMPLES = {
+        scamCall: "URGENT: Your bank account has suspicious activity! Call 1-800-555-0144 immediately, install AnyDesk so we can secure your funds, and read back the 6-digit code we just texted you.",
+        safeNote: "Hi! Here are the photos from Sunday picnic on our shared family album. No rush—take a look whenever you have free time this week."
+      };
+
+      let currentScenario = "popup";
+      let lastReport = null;
+      let watchEnabled = true;
+      let lastSearchAt = null;
+      let lastNudgeAt = 0;
+
+      const bodyEl = document.body;
+      const textNormalBtn = document.getElementById("textNormalBtn");
+      const textLargeBtn = document.getElementById("textLargeBtn");
+      const downloadStandaloneBtn = document.getElementById("downloadStandaloneBtn");
+      const scenarioButtons = Array.from(document.querySelectorAll("[data-scenario]"));
+      const scenarioDetail = document.getElementById("scenarioDetail");
+      const sampleButtons = Array.from(document.querySelectorAll("[data-sample]"));
+      const messageInput = document.getElementById("messageInput");
+      const checkSafetyBtn = document.getElementById("checkSafetyBtn");
+      const copySummaryBtn = document.getElementById("copySummaryBtn");
+      const clearCheckerBtn = document.getElementById("clearCheckerBtn");
+      const copyJsonBtn = document.getElementById("copyJsonBtn");
+      const safetyResult = document.getElementById("safetyResult");
+      const jsonOutput = document.getElementById("jsonOutput");
+      const statusBanner = document.getElementById("statusBanner");
+      const watchStateBadge = document.getElementById("watchStateBadge");
+      const watchTabTitle = document.getElementById("watchTabTitle");
+      const watchLastCheck = document.getElementById("watchLastCheck");
+      const watchFindings = document.getElementById("watchFindings");
+      const periodicNudgeBox = document.getElementById("periodicNudgeBox");
+      const periodicNudgeText = document.getElementById("periodicNudgeText");
+      const toggleWatchBtn = document.getElementById("toggleWatchBtn");
+      const searchSafetyBtn = document.getElementById("searchSafetyBtn");
+      const runPeriodicCheckBtn = document.getElementById("runPeriodicCheckBtn");
+      const dismissNudgeBtn = document.getElementById("dismissNudgeBtn");
+
+      function setStatus(msg) {
+        if (statusBanner) {
+          statusBanner.textContent = msg;
+        }
+      }
+
+      function setTextSize(isLarge) {
+        bodyEl.classList.toggle("large-text", isLarge);
+        textNormalBtn.classList.toggle("active-toggle", !isLarge);
+        textLargeBtn.classList.toggle("active-toggle", isLarge);
+        setStatus(isLarge ? "Large text enabled for easier reading." : "Normal text size restored.");
+      }
+
+      function renderScenario() {
+        const sc = SCENARIOS[currentScenario] || SCENARIOS.popup;
+        scenarioButtons.forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.scenario === currentScenario);
+        });
+
+        const stepsHtml = sc.steps
+          .map((step, idx) => `
+            <div class="step-box">
+              <span class="step-num">STEP ${idx + 1}</span>
+              <span>${step}</span>
+            </div>
+          `)
+          .join("");
+
+        scenarioDetail.innerHTML = `
+          <div>
+            <h3 style="font-size: 1.1rem;">${sc.title}</h3>
+            <p class="muted" style="margin-top: 4px; font-size: 0.94rem;">${sc.summary}</p>
+          </div>
+          <div class="steps-grid">${stepsHtml}</div>
+          <div class="guardrail-box">${sc.guardrail}</div>
+        `;
+      }
+
+      function evaluateText(rawText) {
+        const text = (rawText || "").trim();
+        if (!text) {
+          return {
+            riskLevel: "Safe",
+            badgeClass: "risk-safe",
+            headline: "Nothing pasted yet — ready whenever you want to check a message.",
+            reasons: ["Paste suspicious text, a pop-up message, or a question and click 'Check Safety & Get Steps'."],
+            nextSteps: ["When in doubt, don't click links or share codes right away; take your time."],
+            inputPreview: ""
+          };
+        }
+
+        const lower = text.toLowerCase();
+        const reasons = [];
+        let score = 0;
+
+        const urgencyMatches = ["urgent", "immediately", "within 1 hour", "within 24 hours", "act now", "final notice", "account suspended", "account locked", "virus", "infected"].filter(k => lower.includes(k));
+        if (urgencyMatches.length) {
+          score += 2;
+          reasons.push(`Uses rush or alarm words (${urgencyMatches.join(", ")}) meant to make you act before checking.`);
+        }
+
+        const secretMatches = ["6-digit code", "verification code", "one-time code", "password", "pin", "ssn", "social security", "bank account", "routing", "credit card"].filter(k => lower.includes(k));
+        if (secretMatches.length) {
+          score += 3;
+          reasons.push(`Asks for or mentions sensitive account/login/payment details (${secretMatches.join(", ")}).`);
+        }
+
+        const remoteOrPayMatches = ["gift card", "wire", "crypto", "bitcoin", "anydesk", "teamviewer", "remote access", "install", "refund", "call 1-800", "call 800", "click this link", "click here"].filter(k => lower.includes(k));
+        if (remoteOrPayMatches.length) {
+          score += 3;
+          reasons.push(`Mentions high-risk actions like links, remote tools, calls, or unusual payments (${remoteOrPayMatches.join(", ")}).`);
+        }
+
+        let riskLevel = "Safe";
+        let badgeClass = "risk-safe";
+        let headline = "No obvious scam pressure words spotted in this text.";
+        const nextSteps = [];
+
+        if (score >= 4) {
+          riskLevel = "High Risk";
+          badgeClass = "risk-high";
+          headline = "High Scam Warning — Do not rush, share codes, or follow instructions in this message.";
+          nextSteps.push("Do not share verification codes, passwords, or remote control of your device.");
+          nextSteps.push("If it claims to be your bank or a company, look up their official number or website yourself first.");
+          nextSteps.push("Consider sharing it with a trusted family member or friend before doing anything.");
+        } else if (score >= 2) {
+          riskLevel = "Caution";
+          badgeClass = "risk-caution";
+          headline = "Use Caution — Double-check before clicking links or replying with personal details.";
+          nextSteps.push("Open the official website or app yourself rather than trusting an unfamiliar link.");
+          nextSteps.push("Never give out passwords or one-time codes to someone who contacted you first.");
+        } else {
+          nextSteps.push("Still check that you know who sent it and avoid sharing passwords or one-time codes.");
+        }
+
+        if (!reasons.length) {
+          reasons.push("No urgency pressure, credential/code requests, or high-risk payment/remote cues detected.");
+        }
+
+        return {
+          riskLevel,
+          badgeClass,
+          headline,
+          reasons,
+          nextSteps,
+          inputPreview: text.slice(0, 240)
+        };
+      }
+
+      function renderSafetyCheck() {
+        const evalResult = evaluateText(messageInput.value);
+        safetyResult.innerHTML = `
+          <span class="risk-badge ${evalResult.badgeClass}">${evalResult.riskLevel}</span>
+          <h3 style="font-size: 1.05rem;">${evalResult.headline}</h3>
+          <div>
+            <strong style="font-size: 0.9rem; color: var(--accent-bright);">What stood out:</strong>
+            <ul class="clean-list" style="margin-top: 4px;">
+              ${evalResult.reasons.map(r => `<li>${r}</li>`).join("")}
+            </ul>
+          </div>
+          <div>
+            <strong style="font-size: 0.9rem; color: var(--accent-bright);">Calm next steps:</strong>
+            <ul class="clean-list" style="margin-top: 4px;">
+              ${evalResult.nextSteps.map(s => `<li>${s}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+
+        lastReport = {
+          tool: "Tech Teacher & Scam Guard",
+          generatedAt: new Date().toISOString(),
+          readabilityMode: bodyEl.classList.contains("large-text") ? "Large" : "Normal",
+          activeWalkthrough: (SCENARIOS[currentScenario] || SCENARIOS.popup).title,
+          safetyCheck: {
+            riskLevel: evalResult.riskLevel,
+            headline: evalResult.headline,
+            reasons: evalResult.reasons,
+            nextSteps: evalResult.nextSteps,
+            inputPreview: evalResult.inputPreview
+          }
+        };
+
+        jsonOutput.textContent = JSON.stringify(lastReport, null, 2);
+      }
+
+      function copyPlainText(text, successMsg) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => setStatus(successMsg),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          setStatus(successMsg);
+        } catch (_) {
+          setStatus("Could not copy automatically in this browser.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function buildPlainSummary() {
+        const report = lastReport || {};
+        const sc = report.safetyCheck || {};
+        return [
+          "Tech Teacher & Scam Guard — Safety Summary",
+          `Risk Level: ${sc.riskLevel || "Safe"}`,
+          `Summary: ${sc.headline || ""}`,
+          "What stood out:",
+          ...(sc.reasons || []).map(r => `- ${r}`),
+          "Calm next steps:",
+          ...(sc.nextSteps || []).map(s => `- ${s}`)
+        ].join("\n");
+      }
+
+      function downloadStandaloneHtml() {
+        const docClone = document.documentElement.cloneNode(true);
+        const banner = docClone.querySelector("#statusBanner");
+        if (banner) banner.textContent = "";
+        const nudge = docClone.querySelector("#periodicNudgeBox");
+        if (nudge) nudge.style.display = "none";
+        const htmlContent = "<!DOCTYPE html>\n" + docClone.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "calm-tech-scam-safe-assistant.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setStatus("Downloaded standalone calm-tech-scam-safe-assistant.html to your computer.");
+      }
+
+      function scanForAccidentalLeaks(rawText) {
+        const text = rawText || "";
+        const leaks = [];
+
+        if (/\b\d{3}-\d{2}-\d{4}\b/.test(text)) {
+          leaks.push("Possible Social Security Number format (SSN) detected in current text.");
+        }
+        if (/\b(?:\d[ -]*?){13,16}\b/.test(text)) {
+          leaks.push("Possible card or long account number sequence detected in current text.");
+        }
+        if (/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(text)) {
+          leaks.push("Email address present in current text—confirm it belongs where you plan to share it.");
+        }
+        if (/\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/.test(text)) {
+          leaks.push("Phone number detected in current text—avoid sharing personal numbers in untrusted chats.");
+        }
+        if (/\b(?:password|passcode|pin|otp|2fa|seed phrase|private key)\b/i.test(text)) {
+          leaks.push("Sensitive secret or login keyword spotted—never paste passwords, PINs, or recovery codes.");
+        }
+
+        return leaks;
+      }
+
+      function refreshBrowserWatch(triggeredBySearch) {
+        if (watchTabTitle) {
+          watchTabTitle.textContent = document.title || "Tech Teacher & Scam Guard";
+        }
+
+        if (!watchEnabled) {
+          if (watchStateBadge) {
+            watchStateBadge.textContent = "Browser Watch Paused";
+            watchStateBadge.className = "risk-badge risk-caution";
+          }
+          if (watchFindings) {
+            watchFindings.innerHTML = '<span class="muted">Browser watching is paused. Click "Pause Browser Watch" again or press "Search &amp; Check for Leaks Now" anytime.</span>';
+          }
+          return;
+        }
+
+        const currentText = messageInput ? messageInput.value : "";
+        const leaks = scanForAccidentalLeaks(currentText);
+        const nowLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+        if (triggeredBySearch) {
+          lastSearchAt = Date.now();
+          if (watchLastCheck) {
+            watchLastCheck.textContent = `${nowLabel} (Search & Leak Check)`;
+          }
+        } else if (watchLastCheck && watchLastCheck.textContent === "Not checked yet") {
+          watchLastCheck.textContent = `${nowLabel} (Live Browser Watch)`;
+        }
+
+        if (leaks.length > 0) {
+          if (watchStateBadge) {
+            watchStateBadge.textContent = "Potential Info Exposed";
+            watchStateBadge.className = "risk-badge risk-high";
+          }
+          if (watchFindings) {
+            watchFindings.innerHTML = `
+              <strong style="color: var(--bad);">Check what is currently in your box before sharing or sending:</strong>
+              <ul class="clean-list" style="margin-top: 6px;">
+                ${leaks.map(item => `<li>${item}</li>`).join("")}
+              </ul>
+            `;
+          }
+        } else {
+          if (watchStateBadge) {
+            watchStateBadge.textContent = "Watching Browser Session";
+            watchStateBadge.className = "risk-badge risk-safe";
+          }
+          if (watchFindings) {
+            watchFindings.innerHTML = '<span class="muted">No accidental SSN, card number, or secret keywords spotted in your current browser text.</span>';
+          }
+        }
+      }
+
+      function evaluatePeriodicReminder() {
+        if (!watchEnabled || !periodicNudgeBox) return;
+        const now = Date.now();
+        const hasText = Boolean(messageInput && messageInput.value.trim().length > 0);
+        const searchAgeMs = lastSearchAt ? (now - lastSearchAt) : Infinity;
+        const nudgeCooldownMs = 120000;
+
+        const shouldRemindAfterSearch = lastSearchAt !== null && searchAgeMs >= 45000;
+        const shouldGentleSuggest = hasText && searchAgeMs >= 180000;
+
+        if ((shouldRemindAfterSearch || shouldGentleSuggest) && (now - lastNudgeAt) >= nudgeCooldownMs) {
+          lastNudgeAt = now;
+          refreshBrowserWatch(false);
+          if (periodicNudgeText) {
+            periodicNudgeText.textContent = shouldRemindAfterSearch
+              ? "Periodic check: it has been a moment since your last search—want to verify nothing sensitive leaked into your text?"
+              : "Gentle reminder: you have text in your box—press Search & Check for Leaks Now whenever you want a quick safety check.";
+          }
+          periodicNudgeBox.style.display = "flex";
+        }
+      }
+
+      textNormalBtn.addEventListener("click", () => setTextSize(false));
+      textLargeBtn.addEventListener("click", () => setTextSize(true));
+      downloadStandaloneBtn.addEventListener("click", downloadStandaloneHtml);
+
+      scenarioButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentScenario = btn.dataset.scenario;
+          renderScenario();
+          setStatus(`Showing walkthrough: ${(SCENARIOS[currentScenario] || SCENARIOS.popup).title}`);
+        });
+      });
+
+      sampleButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.sample;
+          if (SAMPLES[key]) {
+            messageInput.value = SAMPLES[key];
+            renderSafetyCheck();
+            setStatus("Loaded example text and ran safety check.");
+          }
+        });
+      });
+
+      checkSafetyBtn.addEventListener("click", () => {
+        renderSafetyCheck();
+        setStatus("Safety check updated.");
+      });
+
+      copySummaryBtn.addEventListener("click", () => {
+        renderSafetyCheck();
+        copyPlainText(buildPlainSummary(), "Copied plain-language safety summary.");
+      });
+
+      copyJsonBtn.addEventListener("click", () => {
+        renderSafetyCheck();
+        copyPlainText(jsonOutput.textContent, "Copied JSON safety summary.");
+      });
+
+      clearCheckerBtn.addEventListener("click", () => {
+        messageInput.value = "";
+        renderSafetyCheck();
+        refreshBrowserWatch(false);
+        setStatus("Cleared checker input.");
+      });
+
+      messageInput.addEventListener("input", () => {
+        refreshBrowserWatch(false);
+      });
+
+      toggleWatchBtn.addEventListener("click", () => {
+        watchEnabled = !watchEnabled;
+        toggleWatchBtn.textContent = watchEnabled ? "Pause Browser Watch" : "Resume Browser Watch";
+        toggleWatchBtn.classList.toggle("active-toggle", !watchEnabled);
+        if (!watchEnabled && periodicNudgeBox) {
+          periodicNudgeBox.style.display = "none";
+        }
+        refreshBrowserWatch(false);
+        setStatus(watchEnabled ? "Browser watch active inside this page." : "Browser watch paused.");
+      });
+
+      searchSafetyBtn.addEventListener("click", () => {
+        renderSafetyCheck();
+        refreshBrowserWatch(true);
+        if (periodicNudgeBox) {
+          periodicNudgeBox.style.display = "none";
+        }
+        setStatus("Searched current text and ran a leak check inside your browser.");
+      });
+
+      runPeriodicCheckBtn.addEventListener("click", () => {
+        renderSafetyCheck();
+        refreshBrowserWatch(true);
+        if (periodicNudgeBox) {
+          periodicNudgeBox.style.display = "none";
+        }
+        setStatus("Completed periodic leak check on your current browser text.");
+      });
+
+      dismissNudgeBtn.addEventListener("click", () => {
+        if (periodicNudgeBox) {
+          periodicNudgeBox.style.display = "none";
+        }
+        setStatus("Reminder dismissed.");
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && watchEnabled) {
+          refreshBrowserWatch(false);
+        }
+      });
+
+      setInterval(() => {
+        if (!watchEnabled) return;
+        refreshBrowserWatch(false);
+        evaluatePeriodicReminder();
+      }, 15000);
+
+      renderScenario();
+      renderSafetyCheck();
+      refreshBrowserWatch(false);
+    })();
+  </script>
+</body>
+</html>
