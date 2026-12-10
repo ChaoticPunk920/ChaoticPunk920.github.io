@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Phishing &amp; Link Triage Lab | Security Portfolio Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Custom subtle scrollbar for long text inputs and reports */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b1120] text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Top Navigation Bar -->
+  <nav class="sticky top-0 z-30 border-b border-slate-800 bg-[#0b1120]/90 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a href="../index.html" class="rounded-lg border border-slate-700 bg-[#111827] px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-sky-400 hover:text-sky-300">
+          &larr; Portfolio
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-sky-400"></span>
+          <span class="mono text-sm font-semibold tracking-tight text-white">phishing-triage<span class="text-sky-400">.ai</span></span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span class="rounded-md border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 font-medium text-sky-300">
+          Client-Side Heuristic + NLP Scoring
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Application Shell -->
+  <main class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+    <!-- Header Banner -->
+    <header class="rounded-2xl border border-slate-800 bg-[#111827] p-6 shadow-xl">
+      <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="space-y-1.5">
+          <p class="mono text-xs uppercase tracking-widest text-sky-400">Defensive AI &amp; Threat Triage Utility</p>
+          <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Phishing &amp; Suspicious Link Analyzer
+          </h1>
+          <p class="max-w-2xl text-sm text-slate-400">
+            Evaluate messages, sender domains, and URLs for coercion cues, credential/payment traps, lookalike domains, and synthetic phrasing patterns. All analysis runs locally in your browser.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-[#1e293b] px-4 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-sky-400 hover:text-sky-300 disabled:cursor-not-allowed disabled:opacity-40"
+            disabled
+          >
+            Export JSON Report
+          </button>
+          <button
+            id="clearBtn"
+            type="button"
+            class="rounded-xl border border-slate-800 bg-[#0b1120] px-4 py-2.5 text-sm font-medium text-slate-400 transition hover:border-slate-600 hover:text-slate-200"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Two-Column Workspace -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left Column: Input, Mode Tabs & Sample Presets (7 cols) -->
+      <section class="space-y-5 rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6 lg:col-span-7">
+        <!-- Mode Switcher Tabs -->
+        <div class="grid grid-cols-2 gap-2 rounded-xl border border-slate-800 bg-[#0b1120] p-1.5" role="tablist">
+          <button
+            id="tabMessage"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-slate-950 transition"
+          >
+            Email &amp; Message Analyzer
+          </button>
+          <button
+            id="tabUrl"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:text-slate-100"
+          >
+            URL &amp; Link Inspector
+          </button>
+        </div>
+
+        <!-- Sample Payload Presets -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick Sample Payloads</span>
+            <span class="text-xs text-slate-500">Click to load &amp; analyze</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              data-preset="cred_harvest"
+              class="preset-btn rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition hover:border-rose-500/60 hover:bg-slate-900"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-rose-400">Credential Lure</span>
+                <span class="mono text-[11px] text-slate-500">MSG</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-400">Urgent SSO suspension &amp; password reset trap</p>
+            </button>
+
+            <button
+              type="button"
+              data-preset="lookalike_url"
+              class="preset-btn rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition hover:border-amber-500/60 hover:bg-slate-900"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-amber-400">Lookalike Login URL</span>
+                <span class="mono text-[11px] text-slate-500">URL</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-400">Homoglyph / typosquatting auth redirect</p>
+            </button>
+
+            <button
+              type="button"
+              data-preset="vendor_invoice"
+              class="preset-btn rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition hover:border-orange-500/60 hover:bg-slate-900"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-orange-400">Vendor Invoice Lure</span>
+                <span class="mono text-[11px] text-slate-500">MSG</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-400">Wire/ACH payment change &amp; polished AI tone</p>
+            </button>
+
+            <button
+              type="button"
+              data-preset="safe_msg"
+              class="preset-btn rounded-xl border border-slate-800 bg-[#0b1120] p-3 text-left transition hover:border-emerald-500/60 hover:bg-slate-900"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-emerald-400">Benign / Safe Message</span>
+                <span class="mono text-[11px] text-slate-500">MSG</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-400">Routine team check-in with normal links</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Message Input Panel -->
+        <div id="messagePanel" class="space-y-4">
+          <div>
+            <label for="senderInput" class="mb-1.5 block text-xs font-medium text-slate-300">
+              Sender Address / Display Header <span class="text-slate-500">(optional)</span>
+            </label>
+            <input
+              id="senderInput"
+              type="text"
+              placeholder="e.g., IT Security <helpdesk@micros0ft-support.com>"
+              class="mono w-full rounded-xl border border-slate-700 bg-[#0b1120] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="messageInput" class="text-xs font-medium text-slate-300">
+                Email Body, SMS, or Chat Message
+              </label>
+              <span id="charCount" class="mono text-xs text-slate-500">0 chars</span>
+            </div>
+            <textarea
+              id="messageInput"
+              rows="9"
+              placeholder="Paste suspicious email text, urgent account alert, invoice request, or normal message..."
+              class="w-full rounded-xl border border-slate-700 bg-[#0b1120] p-3.5 text-sm leading-relaxed text-slate-100 placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- URL Input Panel -->
+        <div id="urlPanel" class="hidden space-y-4">
+          <div>
+            <label for="urlInput" class="mb-1.5 block text-xs font-medium text-slate-300">
+              Target URL or Link to Inspect
+            </label>
+            <input
+              id="urlInput"
+              type="text"
+              placeholder="https://login-micros0ft-sso.support/auth?redirect=portal"
+              class="mono w-full rounded-xl border border-slate-700 bg-[#0b1120] px-3.5 py-3 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+            />
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 text-xs text-slate-400">
+            <p class="font-semibold text-slate-200">URL Heuristic Checks Included:</p>
+            <ul class="mt-1.5 list-inside list-disc space-y-1">
+              <li>Punycode (<span class="mono text-sky-300">xn--</span>) &amp; Cyrillic/homoglyph character substitution</li>
+              <li>Brand impersonation &amp; lookalike/typosquatting domain patterns</li>
+              <li>High-risk TLDs, excessive subdomains, raw IPv4 hosts, and <span class="mono text-sky-300">@</span> userinfo tricks</li>
+              <li>Suspicious query parameters, credential lures, and unencrypted HTTP links</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Analyze CTA -->
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <span class="text-xs text-slate-500">Zero external network calls; static inspection only.</span>
+          <button
+            id="analyzeBtn"
+            type="button"
+            class="rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400"
+          >
+            Run Threat Analysis
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Risk Score, Breakdown Bars & Verdict (5 cols) -->
+      <section class="space-y-5 rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6 lg:col-span-5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div>
+            <span class="mono text-xs uppercase tracking-wider text-slate-400">Triage Assessment</span>
+            <h2 class="text-lg font-bold text-white">Risk &amp; Signal Breakdown</h2>
+          </div>
+          <span id="threatBadge" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-semibold text-slate-300">
+            IDLE
+          </span>
+        </div>
+
+        <!-- Score Meter -->
+        <div class="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
+          <div class="flex items-end justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-slate-400">Composite Risk Score</p>
+              <p id="scoreValue" class="mono mt-1 text-4xl font-bold text-slate-200">--<span class="text-base font-normal text-slate-500">/100</span></p>
+            </div>
+            <p id="verdictSummary" class="max-w-[200px] text-right text-xs text-slate-400">
+              Select a preset or enter content and run analysis.
+            </p>
+          </div>
+          <div class="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-800">
+            <div id="scoreBar" class="h-full w-0 rounded-full bg-sky-400 transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <!-- 4 Pillar Breakdown Bars -->
+        <div id="pillarsContainer" class="space-y-3">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Domain &amp; Sender Spoofing</span>
+              <span id="pillarDomainVal" class="mono text-slate-400">0%</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="pillarDomainBar" class="h-full w-0 rounded-full bg-amber-400 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Urgency &amp; Coercion Tactics</span>
+              <span id="pillarUrgencyVal" class="mono text-slate-400">0%</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="pillarUrgencyBar" class="h-full w-0 rounded-full bg-orange-400 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Credential / Payment Lure</span>
+              <span id="pillarLureVal" class="mono text-slate-400">0%</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="pillarLureBar" class="h-full w-0 rounded-full bg-rose-400 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">AI / Synthetic Phrasing Markers</span>
+              <span id="pillarAiVal" class="mono text-slate-400">0%</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="pillarAiBar" class="h-full w-0 rounded-full bg-sky-400 transition-all duration-300"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Defensive Recommendations -->
+        <div class="rounded-xl border border-slate-800 bg-[#0b1120] p-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-400">Recommended Action</h3>
+          <ul id="recommendationsList" class="mt-2 space-y-1.5 text-xs text-slate-300">
+            <li class="text-slate-400">Run an analysis to generate tailored response steps.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Section: Highlighted Text & Detected Red-Flag Signals -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Highlighted Content / URL Anatomy (7 cols) -->
+      <div class="space-y-3 rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6 lg:col-span-7">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">Highlighted Evidence &amp; Indicators</h2>
+          <span class="text-xs text-slate-400">Suspicious spans highlighted</span>
+        </div>
+        <div
+          id="highlightedOutput"
+          class="min-h-[140px] whitespace-pre-wrap rounded-xl border border-slate-800 bg-[#0b1120] p-4 text-sm leading-relaxed text-slate-300"
+        >
+          <span class="text-slate-500">No content analyzed yet.</span>
+        </div>
+      </div>
+
+      <!-- Triggered Rules & Telemetry Log (5 cols) -->
+      <div class="space-y-3 rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6 lg:col-span-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">Triggered Detection Signals</h2>
+          <span id="signalCountBadge" class="mono rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300">0 rules</span>
+        </div>
+        <div id="signalsList" class="max-h-[260px] space-y-2 overflow-y-auto pr-1">
+          <p class="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 text-xs text-slate-500">
+            Detection findings will appear here after running a scan.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // Preset Scenarios for Instant Testing
+    // =========================================================================
+    const PRESETS = {
+      cred_harvest: {
+        mode: "message",
+        sender: 'IT Helpdesk <support@micros0ft-secure-auth.com>',
+        message:
+`URGENT SECURITY NOTICE: Your corporate SSO account will be permanently suspended within 2 hours due to unusual sign-in activity.
+
+To prevent account suspension and verify your identity immediately, please confirm your current password and MFA code at the portal below before the deadline expires:
+http://198.51.100.42/verify-sso?session=urgent-reset
+
+Failure to act immediately will result in loss of mailbox and VPN access.`
+      },
+      lookalike_url: {
+        mode: "url",
+        sender: "",
+        url: "https://accounts-g00gle-login.verify-session.com/oauth2/signin?continue=https://mail.google.com"
+      },
+      vendor_invoice: {
+        mode: "message",
+        sender: 'Accounts Receivable <billing@apex-logistics-vendor.top>',
+        message:
+`Dear Valued Partner,
+
+I hope this message finds you well. Please be advised that we have recently updated our banking infrastructure to streamline international settlements.
+
+Kindly review the attached overdue invoice (#INV-88412) and process the wire transfer payment to our new routing details immediately to avoid service interruption. Please confirm once payment has been initiated.
+
+Warm regards,
+Finance Operations Team`
+      },
+      safe_msg: {
+        mode: "message",
+        sender: 'Jordan Lee <jordan.lee@company.org>',
+        message:
+`Hey team,
+
+Quick reminder that our weekly sprint retro is moved to Thursday at 2:00 PM EST. I added the updated agenda notes to our shared docs folder:
+https://docs.company.org/sprint-retro-notes
+
+Let me know if you have any blockers to cover before then.`
+      }
+    };
+
+    // =========================================================================
+    // Heuristic & Linguistic Lexicons
+    // =========================================================================
+    const URGENCY_TERMS = [
+      "urgent", "immediately", "within 2 hours", "within 24 hours", "account suspended",
+      "permanently suspended", "prevent account suspension", "act immediately", "final notice",
+      "expires", "deadline", "account locked", "unusual sign-in", "unauthorized access",
+      "service interruption", "avoid service interruption"
+    ];
+
+    const LURE_TERMS = [
+      "verify your identity", "confirm your current password", "password", "mfa code",
+      "one-time code", "wire transfer", "routing details", "bank details", "invoice",
+      "overdue", "payment", "gift card", "credential", "ssn", "social security",
+      "credit card", "login", "sign in", "billing"
+    ];
+
+    // Phrases commonly seen in templated / synthetic outreach or AI-polished lures
+    const AI_STYLE_PHRASES = [
+      "i hope this message finds you well",
+      "please be advised",
+      "kindly review",
+      "to streamline",
+      "please confirm once",
+      "dear valued",
+      "warm regards",
+      "rest assured",
+      "seamless experience"
+    ];
+
+    const SUSPICIOUS_TLDS = [".top", ".xyz", ".click", ".gq", ".tk", ".ml", ".ga", ".cf", ".zip", ".mov", ".pw", ".icu"];
+    const TARGET_BRANDS = ["microsoft", "micros0ft", "google", "g00gle", "apple", "amaz0n", "amazon", "okta", "paypal", "docusign", "coinbase", "bank"];
+
+    // =========================================================================
+    // Application State & DOM References
+    // =========================================================================
+    let activeMode = "message";
+    let lastReport = null;
+
+    const tabMessage = document.getElementById("tabMessage");
+    const tabUrl = document.getElementById("tabUrl");
+    const messagePanel = document.getElementById("messagePanel");
+    const urlPanel = document.getElementById("urlPanel");
+    const senderInput = document.getElementById("senderInput");
+    const messageInput = document.getElementById("messageInput");
+    const urlInput = document.getElementById("urlInput");
+    const charCount = document.getElementById("charCount");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+
+    function setMode(mode) {
+      activeMode = mode;
+      const isMsg = mode === "message";
+
+      tabMessage.setAttribute("aria-selected", String(isMsg));
+      tabUrl.setAttribute("aria-selected", String(!isMsg));
+
+      tabMessage.className = isMsg
+        ? "rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-slate-950 transition"
+        : "rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:text-slate-100";
+
+      tabUrl.className = !isMsg
+        ? "rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-slate-950 transition"
+        : "rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:text-slate-100";
+
+      messagePanel.classList.toggle("hidden", !isMsg);
+      urlPanel.classList.toggle("hidden", isMsg);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // Detect non-ASCII / homoglyph characters in a hostname
+    function hasNonAsciiHomoglyph(host) {
+      return /[^\x00-\x7F]/.test(host) || host.toLowerCase().includes("xn--");
+    }
+
+    // Check if host contains brand-like strings with leetspeak or extra hyphens
+    function detectBrandLookalike(host) {
+      const lower = host.toLowerCase();
+      for (const brand of TARGET_BRANDS) {
+        if (lower.includes(brand)) {
+          // If it's an obvious leetspeak variant or has hyphenated lookalike tokens
+          const isLeet = /[013457@]/.test(brand) || lower.includes(`${brand}-`) || lower.includes(`-${brand}`);
+          if (isLeet) return brand;
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // URL Analysis Engine
+    // =========================================================================
+    function analyzeUrlString(rawUrl) {
+      const signals = [];
+      let domainScore = 0;
+      let urgencyScore = 0;
+      let lureScore = 0;
+      let aiScore = 0;
+
+      const trimmed = rawUrl.trim();
+      if (!trimmed) {
+        return {
+          error: "Please enter a URL to inspect.",
+          score: 0,
+          pillars: { domain: 0, urgency: 0, lure: 0, ai: 0 },
+          signals: [],
+          highlightedHtml: '<span class="text-rose-400">No URL provided.</span>'
+        };
+      }
+
+      // Normalize missing scheme so URL() can parse host/path cleanly
+      const normalizedForParse = /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`;
+      let parsed = null;
+      try {
+        parsed = new URL(normalizedForParse);
+      } catch (_) {
+        signals.push({
+          pillar: "domain",
+          severity: "high",
+          title: "Malformed URL Syntax",
+          detail: "URL could not be parsed cleanly; attackers sometimes abuse malformed paths or control characters."
+        });
+        domainScore += 35;
+      }
+
+      if (!/^https:\/\//i.test(trimmed)) {
+        signals.push({
+          pillar: "domain",
+          severity: "medium",
+          title: "Unencrypted or Non-HTTPS Link",
+          detail: "Link does not enforce HTTPS; sensitive form submissions or tokens could be exposed in transit."
+        });
+        domainScore += 20;
+      }
+
+      if (trimmed.includes("@")) {
+        signals.push({
+          pillar: "domain",
+          severity: "critical",
+          title: "Userinfo '@' Redirection Trick",
+          detail: "Presence of '@' in a URL can mislead readers into focusing on text before '@' while the true destination host follows '@'."
+        });
+        domainScore += 45;
+      }
+
+      if (parsed) {
+        const host = parsed.hostname.toLowerCase();
+        const fullLower = trimmed.toLowerCase();
+
+        // Raw IPv4 literal check
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
+          signals.push({
+            pillar: "domain",
+            severity: "critical",
+            title: "Direct IP Address Host",
+            detail: `Host "${host}" uses a raw IP address instead of a registered domain name, common in phishing infrastructure.`
+          });
+          domainScore += 40;
+        }
+
+        // Homoglyph / Punycode check
+        if (hasNonAsciiHomoglyph(host)) {
+          signals.push({
+            pillar: "domain",
+            severity: "critical",
+            title: "Punycode / Homoglyph Character Detected",
+            detail: `Host "${host}" contains non-ASCII or punycode (xn--) characters that can visually mimic legitimate domains.`
+          });
+          domainScore += 50;
+        }
+
+        // Suspicious TLD check
+        const matchedTld = SUSPICIOUS_TLDS.find(tld => host.endsWith(tld));
+        if (matchedTld) {
+          signals.push({
+            pillar: "domain",
+            severity: "medium",
+            title: `High-Risk Top-Level Domain (${matchedTld})`,
+            detail: `Domain ends with "${matchedTld}", frequently abused in short-lived phishing campaigns.`
+          });
+          domainScore += 25;
+        }
+
+        // Subdomain depth check
+        const labels = host.split(".").filter(Boolean);
+        if (labels.length >= 4) {
+          signals.push({
+            pillar: "domain",
+            severity: "medium",
+            title: "Excessive Subdomain Nesting",
+            detail: `Host "${host}" has ${labels.length} labels; attackers often stack brand names in subdomains before the real domain.`
+          });
+          domainScore += 25;
+        }
+
+        // Brand lookalike check
+        const brandHit = detectBrandLookalike(host);
+        if (brandHit) {
+          signals.push({
+            pillar: "domain",
+            severity: "high",
+            title: `Brand Lookalike / Typosquatting Cue ("${brandHit}")`,
+            detail: `Hostname "${host}" resembles a known brand via character substitution or hyphenated prefix/suffix.`
+          });
+          domainScore += 40;
+        }
+
+        // Lure & urgency keywords in path/query
+        const matchedLures = LURE_TERMS.filter(term => fullLower.includes(term));
+        if (matchedLures.length > 0) {
+          signals.push({
+            pillar: "lure",
+            severity: "medium",
+            title: "Credential / Action Keywords in URL",
+            detail: `URL path or query contains sensitive action terms: ${matchedLures.slice(0, 4).join(", ")}.`
+          });
+          lureScore += Math.min(80, matchedLures.length * 25);
+        }
+
+        const matchedUrgency = URGENCY_TERMS.filter(term => fullLower.includes(term));
+        if (matchedUrgency.length > 0) {
+          signals.push({
+            pillar: "urgency",
+            severity: "medium",
+            title: "Urgency Cues Embedded in Link",
+            detail: `Link includes urgency phrasing (${matchedUrgency.join(", ")}) often used to rush clicks.`
+          });
+          urgencyScore += Math.min(80, matchedUrgency.length * 30);
+        }
+      }
+
+      const dPct = Math.min(100, domainScore);
+      const uPct = Math.min(100, urgencyScore);
+      const lPct = Math.min(100, lureScore);
+      const aPct = Math.min(100, aiScore);
+
+      const composite = Math.min(
+        100,
+        Math.round(dPct * 0.55 + lPct * 0.25 + uPct * 0.2)
+      );
+
+      const highlightedHtml = `<span class="mono rounded bg-sky-500/10 px-2 py-1 text-sky-200">${escapeHtml(trimmed)}</span>`;
+
+      return {
+        score: composite,
+        pillars: { domain: dPct, urgency: uPct, lure: lPct, ai: aPct },
+        signals,
+        highlightedHtml
+      };
+    }
+
+    // =========================================================================
+    // Message & Sender Analysis Engine
+    // =========================================================================
+    function analyzeMessageContent(senderRaw, bodyRaw) {
+      const signals = [];
+      let domainScore = 0;
+      let urgencyScore = 0;
+      let lureScore = 0;
+      let aiScore = 0;
+
+      const sender = senderRaw.trim();
+      const body = bodyRaw.trim();
+
+      if (!sender && !body) {
+        return {
+          error: "Please enter a message or sender address to analyze.",
+          score: 0,
+          pillars: { domain: 0, urgency: 0, lure: 0, ai: 0 },
+          signals: [],
+          highlightedHtml: '<span class="text-rose-400">No message text provided.</span>'
+        };
+      }
+
+      const highlightTerms = new Set();
+
+      // 1. Sender & embedded URL inspection
+      if (sender) {
+        const emailMatch = sender.match(/<([^>]+)>/) || sender.match(/([^\s@]+@[^\s@]+\.[^\s@]+)/);
+        const addr = emailMatch ? emailMatch[1].toLowerCase() : sender.toLowerCase();
+        const atParts = addr.split("@");
+        if (atParts.length === 2) {
+          const senderDomain = atParts[1];
+          if (hasNonAsciiHomoglyph(senderDomain)) {
+            signals.push({
+              pillar: "domain",
+              severity: "critical",
+              title: "Homoglyph / Punycode Sender Domain",
+              detail: `Sender domain "${senderDomain}" uses non-ASCII or punycode characters.`
+            });
+            domainScore += 50;
+          }
+          const tldHit = SUSPICIOUS_TLDS.find(tld => senderDomain.endsWith(tld));
+          if (tldHit) {
+            signals.push({
+              pillar: "domain",
+              severity: "high",
+              title: `High-Risk Sender TLD (${tldHit})`,
+              detail: `Sender address "${addr}" uses "${tldHit}", common in disposable or deceptive domains.`
+            });
+            domainScore += 30;
+          }
+          const brandHit = detectBrandLookalike(senderDomain);
+          if (brandHit) {
+            signals.push({
+              pillar: "domain",
+              severity: "critical",
+              title: `Lookalike Sender Domain ("${brandHit}")`,
+              detail: `Sender domain "${senderDomain}" mimics a recognized brand or service.`
+            });
+            domainScore += 45;
+          }
+        }
+      }
+
+      // Extract URLs in message body
+      const urlRegex = /(https?:\/\/[^\s<>()]+|www\.[^\s<>()]+)/gi;
+      const foundUrls = body.match(urlRegex) || [];
+      for (const u of foundUrls) {
+        const sub = analyzeUrlString(u);
+        if (sub.score >= 35) {
+          domainScore += Math.round(sub.score * 0.65);
+          signals.push({
+            pillar: "domain",
+            severity: sub.score >= 65 ? "critical" : "high",
+            title: `Suspicious Link in Message (${u})`,
+            detail: `Embedded URL scored ${sub.score}/100 for domain/link anomalies.`
+          });
+          highlightTerms.add(u);
+        }
+      }
+
+      // 2. Urgency & coercion analysis
+      const lowerBody = body.toLowerCase();
+      const matchedUrgency = URGENCY_TERMS.filter(term => lowerBody.includes(term));
+      if (matchedUrgency.length > 0) {
+        urgencyScore += Math.min(100, matchedUrgency.length * 24);
+        matchedUrgency.forEach(t => highlightTerms.add(t));
+        signals.push({
+          pillar: "urgency",
+          severity: matchedUrgency.length >= 2 ? "high" : "medium",
+          title: "Urgency or Account-Threat Language",
+          detail: `Detected pressure cues (${matchedUrgency.slice(0, 4).join(", ")}) designed to bypass careful verification.`
+        });
+      }
+
+      // ALL CAPS shouting check
+      const capsWords = body.match(/\b[A-Z]{4,}\b/g) || [];
+      if (capsWords.length >= 2) {
+        urgencyScore = Math.min(100, urgencyScore + 20);
+        capsWords.forEach(w => highlightTerms.add(w));
+        signals.push({
+          pillar: "urgency",
+          severity: "low",
+          title: "Aggressive All-Caps Emphasis",
+          detail: `Found uppercase emphasis words (${capsWords.slice(0, 4).join(", ")}) often used for alarm.`
+        });
+      }
+
+      // 3. Credential & payment lures
+      const matchedLures = LURE_TERMS.filter(term => lowerBody.includes(term));
+      if (matchedLures.length > 0) {
+        lureScore += Math.min(100, matchedLures.length * 25);
+        matchedLures.forEach(t => highlightTerms.add(t));
+        signals.push({
+          pillar: "lure",
+          severity: matchedLures.length >= 2 ? "critical" : "high",
+          title: "Credential or Financial Action Request",
+          detail: `Message asks for or references sensitive actions/data (${matchedLures.slice(0, 4).join(", ")}).`
+        });
+      }
+
+      // 4. AI / synthetic phrasing markers
+      const matchedAi = AI_STYLE_PHRASES.filter(phrase => lowerBody.includes(phrase));
+      const sentences = body.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+      const avgSentenceLen = sentences.length
+        ? body.split(/\s+/).filter(Boolean).length / sentences.length
+        : 0;
+
+      if (matchedAi.length > 0 || (sentences.length >= 3 && avgSentenceLen >= 18)) {
+        aiScore += Math.min(100, matchedAi.length * 28 + (avgSentenceLen >= 18 ? 20 : 0));
+        matchedAi.forEach(p => highlightTerms.add(p));
+        signals.push({
+          pillar: "ai",
+          severity: "low",
+          title: "Polished / Templated Outreach Phrasing",
+          detail: matchedAi.length > 0
+            ? `Contains formal stock phrasing (${matchedAi.slice(0, 3).join(", ")}) typical of mass or LLM-drafted lures.`
+            : "Uses uniform, lengthy sentence structure common in generated business-email lures."
+        });
+      }
+
+      const dPct = Math.min(100, domainScore);
+      const uPct = Math.min(100, urgencyScore);
+      const lPct = Math.min(100, lureScore);
+      const aPct = Math.min(100, aiScore);
+
+      // Weighted composite score
+      const composite = Math.min(
+        100,
+        Math.round(dPct * 0.35 + uPct * 0.25 + lPct * 0.30 + aPct * 0.10)
+      );
+
+      // Build highlighted HTML safely
+      let rendered = escapeHtml(body);
+      const sortedTerms = Array.from(highlightTerms).sort((a, b) => b.length - a.length);
+      for (const term of sortedTerms) {
+        const safePattern = new RegExp(`(${escapeRegex(escapeHtml(term))})`, "gi");
+        rendered = rendered.replace(
+          safePattern,
+          '<mark class="rounded bg-rose-500/25 px-1 py-0.5 text-rose-200 ring-1 ring-rose-500/40">$1</mark>'
+        );
+      }
+
+      return {
+        score: composite,
+        pillars: { domain: dPct, urgency: uPct, lure: lPct, ai: aPct },
+        signals,
+        highlightedHtml: rendered
+      };
+    }
+
+    // =========================================================================
+    // UI Rendering & Report Export
+    // =========================================================================
+    function getThreatLevel(score) {
+      if (score >= 70) return { label: "HIGH RISK", classes: "border-rose-500/50 bg-rose-500/15 text-rose-300", bar: "bg-rose-500" };
+      if (score >= 40) return { label: "SUSPICIOUS", classes: "border-amber-500/50 bg-amber-500/15 text-amber-300", bar: "bg-amber-400" };
+      return { label: "LOW RISK", classes: "border-emerald-500/50 bg-emerald-500/15 text-emerald-300", bar: "bg-emerald-400" };
+    }
+
+    function renderRecommendations(score, mode) {
+      const list = document.getElementById("recommendationsList");
+      const items = [];
+
+      if (score >= 70) {
+        items.push("Do not click embedded links, enter credentials, or initiate wire/payment changes from this thread.");
+        items.push(mode === "url"
+          ? "Verify the official destination by typing the trusted organization's known domain directly."
+          : "Verify the request out-of-band using a known internal directory number or trusted contact channel.");
+        items.push("Report the message or URL to your security team / email gateway for blocking.");
+      } else if (score >= 40) {
+        items.push("Treat with caution: inspect the exact root domain and confirm sender identity before acting.");
+        items.push("Avoid entering passwords or sensitive account details via unsolicited links.");
+      } else {
+        items.push("Few phishing indicators detected, though standard verification habits still apply.");
+        items.push("Always confirm unexpected financial or credential prompts through a trusted channel.");
+      }
+
+      list.innerHTML = items.map(txt => `<li class="flex gap-2"><span class="text-sky-400">&bull;</span><span>${escapeHtml(txt)}</span></li>`).join("");
+    }
+
+    function renderAnalysisResult(result) {
+      const scoreValue = document.getElementById("scoreValue");
+      const scoreBar = document.getElementById("scoreBar");
+      const threatBadge = document.getElementById("threatBadge");
+      const verdictSummary = document.getElementById("verdictSummary");
+      const highlightedOutput = document.getElementById("highlightedOutput");
+      const signalsList = document.getElementById("signalsList");
+      const signalCountBadge = document.getElementById("signalCountBadge");
+
+      if (result.error) {
+        verdictSummary.textContent = result.error;
+        highlightedOutput.innerHTML = result.highlightedHtml;
+        exportJsonBtn.disabled = true;
+        return;
+      }
+
+      const level = getThreatLevel(result.score);
+      scoreValue.innerHTML = `${result.score}<span class="text-base font-normal text-slate-500">/100</span>`;
+      scoreBar.style.width = `${result.score}%`;
+      scoreBar.className = `h-full rounded-full transition-all duration-300 ${level.bar}`;
+
+      threatBadge.textContent = level.label;
+      threatBadge.className = `rounded-full border px-3 py-1 text-xs font-semibold ${level.classes}`;
+
+      verdictSummary.textContent =
+        result.score >= 70
+          ? "Strong phishing or spoofing indicators detected."
+          : result.score >= 40
+          ? "Moderate risk signals present; verify independently."
+          : "Minimal risk indicators found in static scan.";
+
+      // Pillar bars
+      const pillarMap = [
+        ["domain", "pillarDomainVal", "pillarDomainBar"],
+        ["urgency", "pillarUrgencyVal", "pillarUrgencyBar"],
+        ["lure", "pillarLureVal", "pillarLureBar"],
+        ["ai", "pillarAiVal", "pillarAiBar"]
+      ];
+
+      for (const [key, valId, barId] of pillarMap) {
+        const pct = result.pillars[key];
+        document.getElementById(valId).textContent = `${pct}%`;
+        document.getElementById(barId).style.width = `${pct}%`;
+      }
+
+      highlightedOutput.innerHTML = result.highlightedHtml;
+      signalCountBadge.textContent = `${result.signals.length} ${result.signals.length === 1 ? "rule" : "rules"}`;
+
+      if (result.signals.length === 0) {
+        signalsList.innerHTML = `
+          <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-200">
+            No high-risk heuristics triggered.
+          </div>
+        `;
+      } else {
+        signalsList.innerHTML = result.signals.map(sig => {
+          const sevColor =
+            sig.severity === "critical" ? "text-rose-300 border-rose-500/40 bg-rose-500/10" :
+            sig.severity === "high" ? "text-orange-300 border-orange-500/40 bg-orange-500/10" :
+            sig.severity === "medium" ? "text-amber-300 border-amber-500/40 bg-amber-500/10" :
+            "text-sky-300 border-sky-500/40 bg-sky-500/10";
+
+          return `
+            <div class="rounded-xl border border-slate-800 bg-[#0b1120] p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-100">${escapeHtml(sig.title)}</span>
+                <span class="mono rounded border px-1.5 py-0.5 text-[10px] uppercase ${sevColor}">${escapeHtml(sig.severity)}</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-400">${escapeHtml(sig.detail)}</p>
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderRecommendations(result.score, activeMode);
+
+      lastReport = {
+        generatedAt: new Date().toISOString(),
+        mode: activeMode,
+        riskScore: result.score,
+        threatLevel: level.label,
+        pillars: result.pillars,
+        signals: result.signals
+      };
+      exportJsonBtn.disabled = false;
+    }
+
+    function runAnalysis() {
+      try {
+        const res = activeMode === "url"
+          ? analyzeUrlString(urlInput.value)
+          : analyzeMessageContent(senderInput.value, messageInput.value);
+        renderAnalysisResult(res);
+      } catch (err) {
+        document.getElementById("verdictSummary").textContent = `Analysis error: ${err.message}`;
+      }
+    }
+
+    // Event listeners
+    tabMessage.addEventListener("click", () => setMode("message"));
+    tabUrl.addEventListener("click", () => setMode("url"));
+    analyzeBtn.addEventListener("click", runAnalysis);
+
+    messageInput.addEventListener("input", () => {
+      charCount.textContent = `${messageInput.value.length} chars`;
+    });
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const preset = PRESETS[btn.dataset.preset];
+        if (!preset) return;
+        setMode(preset.mode);
+        if (preset.mode === "url") {
+          urlInput.value = preset.url;
+        } else {
+          senderInput.value = preset.sender || "";
+          messageInput.value = preset.message || "";
+          charCount.textContent = `${messageInput.value.length} chars`;
+        }
+        runAnalysis();
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      senderInput.value = "";
+      messageInput.value = "";
+      urlInput.value = "";
+      charCount.textContent = "0 chars";
+      lastReport = null;
+      exportJsonBtn.disabled = true;
+      document.getElementById("scoreValue").innerHTML = `--<span class="text-base font-normal text-slate-500">/100</span>`;
+      document.getElementById("scoreBar").style.width = "0%";
+      document.getElementById("threatBadge").textContent = "IDLE";
+      document.getElementById("threatBadge").className = "rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-semibold text-slate-300";
+      document.getElementById("verdictSummary").textContent = "Select a preset or enter content and run analysis.";
+      document.getElementById("highlightedOutput").innerHTML = '<span class="text-slate-500">No content analyzed yet.</span>';
+      document.getElementById("signalsList").innerHTML = '<p class="rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 text-xs text-slate-500">Detection findings will appear here after running a scan.</p>';
+      document.getElementById("signalCountBadge").textContent = "0 rules";
+      ["pillarDomainVal", "pillarUrgencyVal", "pillarLureVal", "pillarAiVal"].forEach(id => {
+        document.getElementById(id).textContent = "0%";
+      });
+      ["pillarDomainBar", "pillarUrgencyBar", "pillarLureBar", "pillarAiBar"].forEach(id => {
+        document.getElementById(id).style.width = "0%";
+      });
+    });
+
+    exportJsonBtn.addEventListener("click", () => {
+      if (!lastReport) return;
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `phishing-triage-${Date.now()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Load default credential-harvesting preset on initial load for immediate showcase
+    document.querySelector('[data-preset="cred_harvest"]').click();
+  </script>
+</body>
+</html>
