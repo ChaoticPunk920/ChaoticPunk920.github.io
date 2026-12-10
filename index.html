@@ -290,17 +290,17 @@
       <div class="section-head">
         <h2>Featured Projects &amp; Labs</h2>
         <div class="filters" role="group" aria-label="Filter projects by category">
-          <button class="filter-btn active" data-category="All">All</button>
-          <button class="filter-btn" data-category="Cybersecurity">Cybersecurity</button>
-          <button class="filter-btn" data-category="AI &amp; Data">AI &amp; Data</button>
+          <button type="button" class="filter-btn active" data-category="All">All</button>
+          <button type="button" class="filter-btn" data-category="Cybersecurity">Cybersecurity</button>
+          <button type="button" class="filter-btn" data-category="AI &amp; Data">AI &amp; Data</button>
         </div>
       </div>
 
       <div class="sub-controls">
         <div class="filters" role="group" aria-label="Filter projects by status">
-          <button class="filter-btn active" data-status="All">All Status</button>
-          <button class="filter-btn" data-status="Live">Live</button>
-          <button class="filter-btn" data-status="In Progress">In Progress</button>
+          <button type="button" class="filter-btn active" data-status="All">All Status</button>
+          <button type="button" class="filter-btn" data-status="Live">Live</button>
+          <button type="button" class="filter-btn" data-status="In Progress">In Progress</button>
         </div>
         <span id="projectCount" class="count-label"></span>
       </div>
@@ -379,7 +379,18 @@
     let activeCategory = "All";
     let activeStatus = "All";
 
+    function syncActiveButtons() {
+      categoryButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.category === activeCategory);
+      });
+      statusButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.status === activeStatus);
+      });
+    }
+
     function renderProjects() {
+      syncActiveButtons();
+
       const filtered = PROJECTS.filter(project => {
         const matchCategory = activeCategory === "All" || project.category === activeCategory;
         const isWip = project.status.toLowerCase().includes("progress");
@@ -397,8 +408,19 @@
               <h3>No matching projects</h3>
               <p>No projects match both <strong>${activeCategory}</strong> and <strong>${activeStatus}</strong>.</p>
             </div>
+            <div class="card-links">
+              <button type="button" class="btn primary" id="resetFiltersBtn">Reset Filters</button>
+            </div>
           </article>
         `;
+        const resetBtn = document.getElementById("resetFiltersBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            activeCategory = "All";
+            activeStatus = "All";
+            renderProjects();
+          });
+        }
         return;
       }
 
@@ -429,8 +451,6 @@
 
     categoryButtons.forEach(btn => {
       btn.addEventListener("click", () => {
-        categoryButtons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
         activeCategory = btn.dataset.category;
         renderProjects();
       });
@@ -438,8 +458,6 @@
 
     statusButtons.forEach(btn => {
       btn.addEventListener("click", () => {
-        statusButtons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
         activeStatus = btn.dataset.status;
         renderProjects();
       });
