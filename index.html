@@ -113,6 +113,15 @@
       font-weight: 700;
     }
 
+    .sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
     .filters {
       display: flex;
       flex-wrap: wrap;
@@ -137,10 +146,17 @@
       border-color: var(--accent);
     }
 
+    .count-label {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 18px;
+      margin-top: 18px;
     }
 
     .card {
@@ -270,7 +286,7 @@
       </div>
     </header>
 
-  <section id="projects">
+    <section id="projects">
       <div class="section-head">
         <h2>Featured Projects &amp; Labs</h2>
         <div class="filters" role="group" aria-label="Filter projects by category">
@@ -280,18 +296,18 @@
         </div>
       </div>
 
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px;">
+      <div class="sub-controls">
         <div class="filters" role="group" aria-label="Filter projects by status">
           <button class="filter-btn active" data-status="All">All Status</button>
           <button class="filter-btn" data-status="Live">Live</button>
           <button class="filter-btn" data-status="In Progress">In Progress</button>
         </div>
-        <span id="projectCount" style="font-family: var(--mono); font-size: 0.82rem; color: var(--muted);"></span>
+        <span id="projectCount" class="count-label"></span>
       </div>
 
-      <div class="grid" id="projectsGrid" style="margin-top: 18px;"></div>
+      <div class="grid" id="projectsGrid"></div>
     </section>
-    
+
     <footer>
       Hosted on GitHub Pages · <a href="https://github.com/ChaoticPunk920/ChaoticPunk920.github.io" target="_blank" rel="noopener noreferrer">github.com/ChaoticPunk920/ChaoticPunk920.github.io</a>
     </footer>
@@ -327,6 +343,15 @@
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
       },
       {
+        title: "IOC & Threat Indicator Extractor",
+        category: "Cybersecurity",
+        status: "Live Tool",
+        description: "Client-side indicator parser that normalizes defanged text and extracts unique IPv4s, URLs, domains, MD5/SHA hashes, and CVE IDs with JSON export.",
+        tech: ["JavaScript", "Regex Parsing", "Threat Intel"],
+        liveUrl: "./ioc-extractor/index.html",
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+      },
+      {
         title: "Auth & Firewall Log Triage Lab (v0.1 Starter)",
         category: "Cybersecurity",
         status: "In Progress",
@@ -347,13 +372,35 @@
     ];
 
     const projectsGrid = document.getElementById("projectsGrid");
-    const filterButtons = document.querySelectorAll(".filter-btn");
-    let activeFilter = "All";
+    const projectCount = document.getElementById("projectCount");
+    const categoryButtons = document.querySelectorAll("[data-category]");
+    const statusButtons = document.querySelectorAll("[data-status]");
+
+    let activeCategory = "All";
+    let activeStatus = "All";
 
     function renderProjects() {
-      const filtered = activeFilter === "All"
-        ? PROJECTS
-        : PROJECTS.filter(p => p.category === activeFilter);
+      const filtered = PROJECTS.filter(project => {
+        const matchCategory = activeCategory === "All" || project.category === activeCategory;
+        const isWip = project.status.toLowerCase().includes("progress");
+        const statusGroup = isWip ? "In Progress" : "Live";
+        const matchStatus = activeStatus === "All" || statusGroup === activeStatus;
+        return matchCategory && matchStatus;
+      });
+
+      projectCount.textContent = `Showing ${filtered.length} of ${PROJECTS.length} projects`;
+
+      if (!filtered.length) {
+        projectsGrid.innerHTML = `
+          <article class="card">
+            <div>
+              <h3>No matching projects</h3>
+              <p>No projects match both <strong>${activeCategory}</strong> and <strong>${activeStatus}</strong>.</p>
+            </div>
+          </article>
+        `;
+        return;
+      }
 
       projectsGrid.innerHTML = filtered.map(project => {
         const isWip = project.status.toLowerCase().includes("progress");
@@ -380,11 +427,20 @@
       }).join("");
     }
 
-    filterButtons.forEach(btn => {
+    categoryButtons.forEach(btn => {
       btn.addEventListener("click", () => {
-        filterButtons.forEach(b => b.classList.remove("active"));
+        categoryButtons.forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        activeFilter = btn.dataset.filter;
+        activeCategory = btn.dataset.category;
+        renderProjects();
+      });
+    });
+
+    statusButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        statusButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeStatus = btn.dataset.status;
         renderProjects();
       });
     });
