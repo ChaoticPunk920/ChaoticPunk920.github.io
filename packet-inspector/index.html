@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packet Header &amp; TCP/UDP Flow Inspector | ChaoticPunk920</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Deep purple portfolio design system tokens */
+    :root {
+      --bg: #0b0916;
+      --panel: #141124;
+      --card: #1c1733;
+      --border: #312754;
+      --text: #f8fafc;
+      --muted: #a39ec2;
+      --accent: #a855f7;
+      --accent-bright: #c084fc;
+      --accent-soft: rgba(168, 85, 247, 0.16);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(168, 85, 247, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(192, 132, 252, 0.09), transparent 34%);
+    }
+
+    .font-mono-tech {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .panel {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -10px rgba(168, 85, 247, 0.55);
+    }
+
+    .btn-ghost {
+      background-color: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+
+    .preset-btn {
+      background-color: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-bright);
+    }
+
+    .preset-btn.is-active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+
+    .field-input,
+    .field-select,
+    .hex-textarea {
+      width: 100%;
+      background-color: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input:focus,
+    .field-select:focus,
+    .hex-textarea:focus {
+      outline: none;
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+    }
+
+    .flag-chip {
+      background-color: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      user-select: none;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .flag-chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .flag-chip.is-on {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+
+    /* Interactive hex byte highlights */
+    .byte-token {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+    }
+
+    .byte-token:hover {
+      background-color: rgba(192, 132, 252, 0.3);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .byte-eth {
+      color: #e9d5ff;
+      background-color: rgba(168, 85, 247, 0.14);
+    }
+
+    .byte-ipv4 {
+      color: #bae6fd;
+      background-color: rgba(56, 189, 248, 0.14);
+    }
+
+    .byte-l4 {
+      color: #fde68a;
+      background-color: rgba(245, 158, 11, 0.15);
+    }
+
+    .byte-payload {
+      color: #bbf7d0;
+      background-color: rgba(34, 197, 94, 0.14);
+    }
+
+    .byte-selected {
+      outline: 2px solid var(--accent-bright);
+      background-color: rgba(192, 132, 252, 0.38);
+      color: #ffffff;
+    }
+
+    .badge-ok {
+      color: var(--ok);
+      background-color: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge-warn {
+      color: var(--warn);
+      background-color: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-bad {
+      color: var(--bad);
+      background-color: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+  </style>
+</head>
+<body class="px-4 py-6 sm:px-6 lg:px-8">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <!-- Top Header & Actions -->
+    <header class="panel rounded-2xl p-5 sm:p-7">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="max-w-3xl">
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href="../index.html"
+              class="btn-ghost font-mono-tech inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold no-underline"
+            >
+              <span aria-hidden="true">&lt;-</span>
+              <span>Portfolio</span>
+            </a>
+            <span class="font-mono-tech text-xs font-semibold uppercase tracking-widest text-[#c084fc]">
+              ChaoticPunk920 // Network Protocol Lab
+            </span>
+          </div>
+          <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            Packet Header &amp; TCP/UDP Flow Inspector
+          </h1>
+          <p class="muted mt-2 text-sm sm:text-base">
+            Model and inspect Ethernet II + IPv4 + TCP/UDP packets with live RFC 1071 checksum calculation, interactive TCP flags, payload sizing, clickable/editable hex bytes, and step-by-step analyst triage notes.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="copyJsonBtn"
+            class="btn-ghost font-mono-tech rounded-xl px-4 py-2.5 text-xs font-semibold sm:text-sm"
+          >
+            Copy JSON Report
+          </button>
+          <button
+            type="button"
+            id="downloadHtmlBtn"
+            class="btn-primary font-mono-tech rounded-xl px-4 py-2.5 text-xs font-semibold sm:text-sm"
+          >
+            Download Standalone (.html)
+          </button>
+        </div>
+      </div>
+
+      <!-- Status / Feedback Banner -->
+      <div
+        id="statusBanner"
+        role="status"
+        aria-live="polite"
+        class="mt-4 hidden rounded-xl border border-[#312754] bg-[#1c1733] px-4 py-2.5 font-mono-tech text-xs text-[#e9d5ff]"
+      ></div>
+    </header>
+
+    <!-- Scenario Presets Bar -->
+    <section class="panel rounded-2xl p-5" aria-label="Preset network scenarios">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-[#c084fc]">
+          Scenario Presets
+        </h2>
+        <span id="activeScenarioBadge" class="font-mono-tech text-xs text-muted">
+          Active: Benign HTTPS Flow
+        </span>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-preset="syn-flood-scan"
+          class="preset-btn font-mono-tech rounded-xl px-3.5 py-2 text-xs font-semibold"
+        >
+          SYN Flood Scan
+        </button>
+        <button
+          type="button"
+          data-preset="benign-https"
+          class="preset-btn is-active font-mono-tech rounded-xl px-3.5 py-2 text-xs font-semibold"
+        >
+          Benign HTTPS Flow
+        </button>
+        <button
+          type="button"
+          data-preset="dns-udp-query"
+          class="preset-btn font-mono-tech rounded-xl px-3.5 py-2 text-xs font-semibold"
+        >
+          DNS UDP Query
+        </button>
+        <button
+          type="button"
+          data-preset="reset-probe"
+          class="preset-btn font-mono-tech rounded-xl px-3.5 py-2 text-xs font-semibold"
+        >
+          Reset Probe
+        </button>
+      </div>
+    </section>
+
+    <!-- Primary 2-Column Workspace: Header Controls + Layer Breakdown -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left Column: Header Controls & TCP Flags -->
+      <section class="panel flex flex-col gap-5 rounded-2xl p-5 lg:col-span-5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-white">Header &amp; Flow Parameters</h2>
+          <span class="badge-ok font-mono-tech rounded-full px-2.5 py-0.5 text-xs font-semibold">
+            Live Checksum
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <div>
+            <label for="srcIpInput" class="muted mb-1 block text-xs font-semibold uppercase tracking-wide">
+              Source IP
+            </label>
+            <input
+              id="srcIpInput"
+              type="text"
+              value="192.168.10.42"
+              class="field-input font-mono-tech rounded-xl px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="dstIpInput" class="muted mb-1 block text-xs font-semibold uppercase tracking-wide">
+              Destination IP
+            </label>
+            <input
+              id="dstIpInput"
+              type="text"
+              value="93.184.216.34"
+              class="field-input font-mono-tech rounded-xl px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="srcPortInput" class="muted mb-1 block text-xs font-semibold uppercase tracking-wide">
+              Source Port
+            </label>
+            <input
+              id="srcPortInput"
+              type="number"
+              min="0"
+              max="65535"
+              value="52418"
+              class="field-input font-mono-tech rounded-xl px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="dstPortInput" class="muted mb-1 block text-xs font-semibold uppercase tracking-wide">
+              Destination Port
+            </label>
+            <input
+              id="dstPortInput"
+              type="number"
+              min="0"
+              max="65535"
+              value="443"
+              class="field-input font-mono-tech rounded-xl px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="protoSelect" class="muted mb-1 block text-xs font-semibold uppercase tracking-wide">
+              Protocol
+            </label>
+            <select id="protoSelect" class="field-select font-mono-tech rounded-xl px-3 py-2 text-sm">
+              <option value="TCP">TCP (IP Proto 6)</option>
+              <option value="UDP">UDP (IP Proto 17)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="ttlInput" class="muted mb-1 block text-xs font-semibold uppercase tracking-wide">
+              TTL (1–255)
+            </label>
+            <input
+              id="ttlInput"
+              type="number"
+              min="1"
+              max="255"
+              value="64"
+              class="field-input font-mono-tech rounded-xl px-3 py-2 text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- Payload Length Control -->
+        <div>
+          <div class="mb-1 flex items-center justify-between gap-2">
+            <label for="payloadLenInput" class="muted text-xs font-semibold uppercase tracking-wide">
+              Payload Length (Bytes)
+            </label>
+            <span id="payloadLenBadge" class="font-mono-tech text-xs font-semibold text-[#c084fc]">
+              18 bytes
+            </span>
+          </div>
+          <input
+            id="payloadLenInput"
+            type="number"
+            min="0"
+            max="256"
+            value="18"
+            class="field-input font-mono-tech rounded-xl px-3 py-2 text-sm"
+          />
+        </div>
+
+        <!-- Interactive TCP Flags (SYN, ACK, FIN, RST, PSH, URG) -->
+        <div id="tcpFlagsPanel" class="card rounded-xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#c084fc]">
+              TCP Flags
+            </span>
+            <span id="tcpFlagsSummary" class="font-mono-tech text-xs text-muted">
+              0x10 (ACK)
+            </span>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-2">
+            <button type="button" data-flag="SYN" class="flag-chip font-mono-tech rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              SYN
+            </button>
+            <button type="button" data-flag="ACK" class="flag-chip is-on font-mono-tech rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              ACK
+            </button>
+            <button type="button" data-flag="FIN" class="flag-chip font-mono-tech rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              FIN
+            </button>
+            <button type="button" data-flag="RST" class="flag-chip font-mono-tech rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              RST
+            </button>
+            <button type="button" data-flag="PSH" class="flag-chip font-mono-tech rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              PSH
+            </button>
+            <button type="button" data-flag="URG" class="flag-chip font-mono-tech rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              URG
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Parsed Header & Checksum Breakdown -->
+      <section class="panel flex flex-col gap-4 rounded-2xl p-5 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-white">Decoded Headers &amp; Live Checksums</h2>
+          <span id="totalFrameBadge" class="font-mono-tech rounded-full border border-[#312754] bg-[#1c1733] px-3 py-0.5 text-xs text-[#c084fc]">
+            72 bytes total
+          </span>
+        </div>
+
+        <div id="headerCardsContainer" class="grid grid-cols-1 gap-3.5"></div>
+      </section>
+    </div>
+
+    <!-- Clickable & Editable Hex Byte Dump Viewer -->
+    <section class="panel flex flex-col gap-4 rounded-2xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Hex Byte Dump Viewer &amp; Editor</h2>
+          <p class="muted text-xs sm:text-sm">
+            Click any byte below to inspect offset, hex/decimal values, and header field role—or edit raw hex and apply changes.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            id="applyHexBtn"
+            class="btn-primary font-mono-tech rounded-xl px-3.5 py-2 text-xs font-semibold"
+          >
+            Apply Hex Edits
+          </button>
+          <button
+            type="button"
+            id="syncFromHeaderBtn"
+            class="btn-ghost font-mono-tech rounded-xl px-3.5 py-2 text-xs font-semibold"
+          >
+            Rebuild From Headers
+          </button>
+        </div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="flex flex-wrap items-center gap-4 font-mono-tech text-xs">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-sm bg-[#a855f7]"></span>
+          <span class="muted">Ethernet (0–13)</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-sm bg-[#38bdf8]"></span>
+          <span class="muted">IPv4 Header (14–33)</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-sm bg-[#f59e0b]"></span>
+          <span class="muted">TCP/UDP Header</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-sm bg-[#22c55e]"></span>
+          <span class="muted">Payload</span>
+        </span>
+      </div>
+
+      <!-- Selected Byte Inspector -->
+      <div id="byteInspectorReadout" class="card font-mono-tech rounded-xl px-4 py-3 text-xs text-[#e9d5ff]">
+        Click any hex byte token below to inspect its byte index, hex/decimal value, and protocol field.
+      </div>
+
+      <!-- Clickable Hex Bytes -->
+      <div
+        id="hexDumpContainer"
+        class="card font-mono-tech flex max-h-56 flex-wrap gap-1.5 overflow-y-auto rounded-xl p-3.5 text-xs"
+      ></div>
+
+      <!-- Editable Hex Buffer -->
+      <div>
+        <label for="hexEditorInput" class="muted mb-1 block text-xs font-semibold uppercase tracking-wide">
+          Editable Raw Hex Bytes
+        </label>
+        <textarea
+          id="hexEditorInput"
+          rows="3"
+          spellcheck="false"
+          class="hex-textarea font-mono-tech rounded-xl p-3 text-xs leading-relaxed"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- Step-by-Step Analyst Triage Checklist -->
+    <section class="panel flex flex-col gap-4 rounded-2xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Step-by-Step Analyst Triage Checklist</h2>
+          <p class="muted text-xs sm:text-sm">
+            Structured inspection findings evaluating IPv4 header integrity, TTL hop posture, TCP/UDP flags, and flow patterns.
+          </p>
+        </div>
+        <span id="overallTriageBadge" class="badge-ok font-mono-tech rounded-full px-3 py-1 text-xs font-semibold">
+          Status: Nominal
+        </span>
+      </div>
+
+      <div id="triageStepsContainer" class="grid grid-cols-1 gap-3 md:grid-cols-2"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="panel rounded-2xl px-6 py-4 text-center text-xs text-muted sm:text-sm">
+      ChaoticPunk920 Portfolio · Packet Header &amp; TCP/UDP Flow Inspector · <a href="../index.html" class="text-[#c084fc] hover:underline">&lt;- Portfolio</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * Scenario presets matching the requested network flow profiles.
+       */
+      const SCENARIOS = {
+        "syn-flood-scan": {
+          label: "SYN Flood Scan",
+          srcIp: "198.51.100.77",
+          dstIp: "10.20.30.15",
+          srcPort: 44109,
+          dstPort: 80,
+          proto: "TCP",
+          ttl: 48,
+          payloadLength: 0,
+          flags: { SYN: true, ACK: false, FIN: false, RST: false, PSH: false, URG: false }
+        },
+        "benign-https": {
+          label: "Benign HTTPS Flow",
+          srcIp: "192.168.10.42",
+          dstIp: "93.184.216.34",
+          srcPort: 52418,
+          dstPort: 443,
+          proto: "TCP",
+          ttl: 64,
+          payloadLength: 18,
+          flags: { SYN: false, ACK: true, FIN: false, RST: false, PSH: true, URG: false }
+        },
+        "dns-udp-query": {
+          label: "DNS UDP Query",
+          srcIp: "192.168.10.42",
+          dstIp: "1.1.1.1",
+          srcPort: 58912,
+          dstPort: 53,
+          proto: "UDP",
+          ttl: 64,
+          payloadLength: 24,
+          flags: { SYN: false, ACK: false, FIN: false, RST: false, PSH: false, URG: false }
+        },
+        "reset-probe": {
+          label: "Reset Probe",
+          srcIp: "203.0.113.88",
+          dstIp: "10.20.30.15",
+          srcPort: 61204,
+          dstPort: 22,
+          proto: "TCP",
+          ttl: 54,
+          payloadLength: 0,
+          flags: { SYN: false, ACK: false, FIN: false, RST: true, PSH: false, URG: false }
+        }
+      };
+
+      const state = {
+        activePreset: "benign-https",
+        srcIp: "192.168.10.42",
+        dstIp: "93.184.216.34",
+        srcPort: 52418,
+        dstPort: 443,
+        proto: "TCP",
+        ttl: 64,
+        payloadLength: 18,
+        flags: { SYN: false, ACK: true, FIN: false, RST: false, PSH: true, URG: false },
+        bytes: [],
+        selectedByte: null,
+        lastReport: null
+      };
+
+      const dom = {
+        statusBanner: document.getElementById("statusBanner"),
+        activeScenarioBadge: document.getElementById("activeScenarioBadge"),
+        presetButtons: Array.from(document.querySelectorAll("[data-preset]")),
+        srcIpInput: document.getElementById("srcIpInput"),
+        dstIpInput: document.getElementById("dstIpInput"),
+        srcPortInput: document.getElementById("srcPortInput"),
+        dstPortInput: document.getElementById("dstPortInput"),
+        protoSelect: document.getElementById("protoSelect"),
+        ttlInput: document.getElementById("ttlInput"),
+        payloadLenInput: document.getElementById("payloadLenInput"),
+        payloadLenBadge: document.getElementById("payloadLenBadge"),
+        tcpFlagsPanel: document.getElementById("tcpFlagsPanel"),
+        tcpFlagsSummary: document.getElementById("tcpFlagsSummary"),
+        flagButtons: Array.from(document.querySelectorAll("[data-flag]")),
+        totalFrameBadge: document.getElementById("totalFrameBadge"),
+        headerCardsContainer: document.getElementById("headerCardsContainer"),
+        applyHexBtn: document.getElementById("applyHexBtn"),
+        syncFromHeaderBtn: document.getElementById("syncFromHeaderBtn"),
+        byteInspectorReadout: document.getElementById("byteInspectorReadout"),
+        hexDumpContainer: document.getElementById("hexDumpContainer"),
+        hexEditorInput: document.getElementById("hexEditorInput"),
+        overallTriageBadge: document.getElementById("overallTriageBadge"),
+        triageStepsContainer: document.getElementById("triageStepsContainer"),
+        copyJsonBtn: document.getElementById("copyJsonBtn"),
+        downloadHtmlBtn: document.getElementById("downloadHtmlBtn")
+      };
+
+      function notify(msg, isError) {
+        if (!dom.statusBanner) return;
+        dom.statusBanner.textContent = msg;
+        dom.statusBanner.classList.remove("hidden");
+        dom.statusBanner.style.borderColor = isError ? "rgba(239, 68, 68, 0.55)" : "#a855f7";
+        dom.statusBanner.style.color = isError ? "#fecaca" : "#e9d5ff";
+      }
+
+      function parseIp(ipStr, fallback) {
+        if (typeof ipStr !== "string") return fallback.slice();
+        const parts = ipStr.trim().split(".");
+        if (parts.length !== 4) return fallback.slice();
+        const nums = [];
+        for (const p of parts) {
+          if (!/^\d+$/.test(p)) return fallback.slice();
+          const n = Number(p);
+          if (!Number.isInteger(n) || n < 0 || n > 255) return fallback.slice();
+          nums.push(n);
+        }
+        return nums;
+      }
+
+      function formatIpFromBytes(bytes, start) {
+        return `${bytes[start]}.${bytes[start + 1]}.${bytes[start + 2]}.${bytes[start + 3]}`;
+      }
+
+      function hexByte(val) {
+        return (Number(val) & 0xff).toString(16).padStart(2, "0").toUpperCase();
+      }
+
+      function hexWord(val) {
+        return `0x${(Number(val) & 0xffff).toString(16).padStart(4, "0").toUpperCase()}`;
+      }
+
+      /**
+       * RFC 1071 16-bit ones-complement checksum over a byte slice.
+       */
+      function onesComplementChecksum(arr, offset, len, skipOffset) {
+        let sum = 0;
+        const limit = Math.min(arr.length, offset + len);
+        for (let i = offset; i < limit; i += 2) {
+          const hi = (skipOffset !== undefined && i === skipOffset) ? 0 : (arr[i] || 0);
+          const lo = (skipOffset !== undefined && (i + 1) === skipOffset) ? 0 : ((i + 1 < limit) ? (arr[i + 1] || 0) : 0);
+          sum += ((hi << 8) | lo) >>> 0;
+          while (sum > 0xffff) {
+            sum = (sum & 0xffff) + (sum >>> 16);
+          }
+        }
+        return (~sum) & 0xffff;
+      }
+
+      function encodeTcpFlags(flagsObj) {
+        let bits = 0;
+        if (flagsObj.FIN) bits |= 0x01;
+        if (flagsObj.SYN) bits |= 0x02;
+        if (flagsObj.RST) bits |= 0x04;
+        if (flagsObj.PSH) bits |= 0x08;
+        if (flagsObj.ACK) bits |= 0x10;
+        if (flagsObj.URG) bits |= 0x20;
+        return bits;
+      }
+
+      function decodeTcpFlags(bits) {
+        const names = [];
+        if (bits & 0x02) names.push("SYN");
+        if (bits & 0x10) names.push("ACK");
+        if (bits & 0x01) names.push("FIN");
+        if (bits & 0x04) names.push("RST");
+        if (bits & 0x08) names.push("PSH");
+        if (bits & 0x20) names.push("URG");
+        return names;
+      }
+
+      /**
+       * Constructs Ethernet II (14B) + IPv4 (20B) + TCP (20B) / UDP (8B) + Payload bytes
+       * and computes live IPv4 header checksum and L4 pseudo-header checksum.
+       */
+      function buildPacketBytes() {
+        const srcIp = parseIp(state.srcIp, [192, 168, 10, 42]);
+        const dstIp = parseIp(state.dstIp, [93, 184, 216, 34]);
+        const sPort = Math.max(0, Math.min(65535, Number(state.srcPort) || 0));
+        const dPort = Math.max(0, Math.min(65535, Number(state.dstPort) || 0));
+        const ttl = Math.max(1, Math.min(255, Number(state.ttl) || 64));
+        const pLen = Math.max(0, Math.min(256, Number(state.payloadLength) || 0));
+        const isTcp = state.proto === "TCP";
+        const protoNum = isTcp ? 6 : 17;
+
+        // Deterministic payload bytes
+        const payload = [];
+        for (let i = 0; i < pLen; i++) {
+          payload.push(0x41 + (i % 26));
+        }
+
+        let l4Header = [];
+        if (isTcp) {
+          const flagsByte = encodeTcpFlags(state.flags);
+          const seq = 0x2a910410;
+          const ack = (flagsByte & 0x10) ? 0x00000001 : 0x00000000;
+          const win = 64240;
+          l4Header = [
+            (sPort >>> 8) & 0xff, sPort & 0xff,
+            (dPort >>> 8) & 0xff, dPort & 0xff,
+            (seq >>> 24) & 0xff, (seq >>> 16) & 0xff, (seq >>> 8) & 0xff, seq & 0xff,
+            (ack >>> 24) & 0xff, (ack >>> 16) & 0xff, (ack >>> 8) & 0xff, ack & 0xff,
+            0x50, // Data offset 5 words = 20 bytes
+            flagsByte,
+            (win >>> 8) & 0xff, win & 0xff,
+            0x00, 0x00, // TCP checksum placeholder
+            0x00, 0x00  // Urgent pointer
+          ];
+
+          const tcpSegLen = l4Header.length + payload.length;
+          const pseudoTcp = [
+            ...srcIp, ...dstIp, 0x00, 6,
+            (tcpSegLen >>> 8) & 0xff, tcpSegLen & 0xff,
+            ...l4Header, ...payload
+          ];
+          // Offset of TCP checksum inside pseudoTcp is 8 + 16 = 24
+          const tcpCsum = onesComplementChecksum(pseudoTcp, 0, pseudoTcp.length, 24);
+          l4Header[16] = (tcpCsum >>> 8) & 0xff;
+          l4Header[17] = tcpCsum & 0xff;
+        } else {
+          const udpLen = 8 + payload.length;
+          l4Header = [
+            (sPort >>> 8) & 0xff, sPort & 0xff,
+            (dPort >>> 8) & 0xff, dPort & 0xff,
+            (udpLen >>> 8) & 0xff, udpLen & 0xff,
+            0x00, 0x00 // UDP checksum placeholder
+          ];
+
+          const pseudoUdp = [
+            ...srcIp, ...dstIp, 0x00, 17,
+            (udpLen >>> 8) & 0xff, udpLen & 0xff,
+            ...l4Header, ...payload
+          ];
+          // Offset of UDP checksum inside pseudoUdp is 8 + 6 = 14
+          const udpCsum = onesComplementChecksum(pseudoUdp, 0, pseudoUdp.length, 14);
+          l4Header[6] = (udpCsum >>> 8) & 0xff;
+          l4Header[7] = udpCsum & 0xff;
+        }
+
+        const ipTotalLen = 20 + l4Header.length + payload.length;
+        const ipHeader = [
+          0x45, // IPv4, IHL 5 (20 bytes)
+          0x00, // DSCP / ECN
+          (ipTotalLen >>> 8) & 0xff, ipTotalLen & 0xff,
+          0x51, 0x68, // Identification
+          0x40, 0x00, // Don't Fragment
+          ttl,
+          protoNum,
+          0x00, 0x00, // IPv4 header checksum placeholder
+          ...srcIp,
+          ...dstIp
+        ];
+
+        const ipChecksum = onesComplementChecksum(ipHeader, 0, 20, 10);
+        ipHeader[10] = (ipChecksum >>> 8) & 0xff;
+        ipHeader[11] = ipChecksum & 0xff;
+
+        // Ethernet II header (14 bytes): Dst MAC, Src MAC, EtherType 0x0800 (IPv4)
+        const ethHeader = [
+          0xa4, 0x5e, 0x60, 0xc1, 0x88, 0x10,
+          0x00, 0x1b, 0x63, 0x84, 0x45, 0xe6,
+          0x08, 0x00
+        ];
+
+        return [...ethHeader, ...ipHeader, ...l4Header, ...payload];
+      }
+
+      /**
+       * Provides field-level metadata when a user clicks any byte in the hex dump.
+       */
+      function inspectByteOffset(bytes, idx) {
+        if (idx < 0 || idx >= bytes.length) return null;
+        const val = bytes[idx];
+
+        if (idx < 6) {
+          return { group: "eth", label: `Ethernet Dst MAC [${idx}]`, desc: "Destination hardware MAC address octet." };
+        }
+        if (idx < 12) {
+          return { group: "eth", label: `Ethernet Src MAC [${idx}]`, desc: "Source NIC hardware MAC address octet." };
+        }
+        if (idx < 14) {
+          return { group: "eth", label: `EtherType [${idx}]`, desc: "0x0800 identifies encapsulated IPv4 packet." };
+        }
+        if (idx < 34) {
+          const ipNames = [
+            "Version & IHL", "DSCP/ECN", "Total Length (Hi)", "Total Length (Lo)",
+            "Identification (Hi)", "Identification (Lo)", "Flags/Fragment (Hi)", "Flags/Fragment (Lo)",
+            "TTL", "Protocol", "IPv4 Checksum (Hi)", "IPv4 Checksum (Lo)",
+            "Src IP Octet 1", "Src IP Octet 2", "Src IP Octet 3", "Src IP Octet 4",
+            "Dst IP Octet 1", "Dst IP Octet 2", "Dst IP Octet 3", "Dst IP Octet 4"
+          ];
+          return {
+            group: "ipv4",
+            label: `IPv4 ${ipNames[idx - 14] || "Header"} [${idx}]`,
+            desc: "IPv4 Layer 3 header field used for routing, integrity, and addressing."
+          };
+        }
+
+        const proto = bytes[23];
+        if (proto === 6 && idx < 54) {
+          const tcpNames = [
+            "Src Port (Hi)", "Src Port (Lo)", "Dst Port (Hi)", "Dst Port (Lo)",
+            "Seq # (B0)", "Seq # (B1)", "Seq # (B2)", "Seq # (B3)",
+            "Ack # (B0)", "Ack # (B1)", "Ack # (B2)", "Ack # (B3)",
+            "Data Offset", "TCP Flags Byte", "Window (Hi)", "Window (Lo)",
+            "TCP Checksum (Hi)", "TCP Checksum (Lo)", "Urgent Ptr (Hi)", "Urgent Ptr (Lo)"
+          ];
+          return {
+            group: "l4",
+            label: `TCP ${tcpNames[idx - 34] || "Header"} [${idx}]`,
+            desc: "TCP Layer 4 header field controlling ports, sequencing, flags, and checksum."
+          };
+        }
+
+        if (proto === 17 && idx < 42) {
+          const udpNames = [
+            "Src Port (Hi)", "Src Port (Lo)", "Dst Port (Hi)", "Dst Port (Lo)",
+            "UDP Length (Hi)", "UDP Length (Lo)", "UDP Checksum (Hi)", "UDP Checksum (Lo)"
+          ];
+          return {
+            group: "l4",
+            label: `UDP ${udpNames[idx - 34] || "Header"} [${idx}]`,
+            desc: "UDP Layer 4 datagram field containing ports, total length, and checksum."
+          };
+        }
+
+        const printable = val >= 32 && val <= 126 ? String.fromCharCode(val) : ".";
+        return {
+          group: "payload",
+          label: `Payload Byte [${idx}]`,
+          desc: `Application payload octet (ASCII: "${printable}").`
+        };
+      }
+
+      /**
+       * Decodes headers, verifies checksums, and computes triage checklist items.
+       */
+      function analyzePacket(bytes) {
+        const len = bytes.length;
+        const hasIp = len >= 34;
+        const srcIp = hasIp ? formatIpFromBytes(bytes, 26) : state.srcIp;
+        const dstIp = hasIp ? formatIpFromBytes(bytes, 30) : state.dstIp;
+        const ttl = hasIp ? bytes[22] : state.ttl;
+        const protoNum = hasIp ? bytes[23] : (state.proto === "UDP" ? 17 : 6);
+        const protoName = protoNum === 17 ? "UDP" : "TCP";
+        const ipTotalLen = hasIp ? ((bytes[16] << 8) | bytes[17]) : Math.max(0, len - 14);
+
+        const wireIpCsum = hasIp ? ((bytes[24] << 8) | bytes[25]) : 0;
+        const calcIpCsum = hasIp ? onesComplementChecksum(bytes, 14, 20, 24) : 0;
+        const ipCsumValid = hasIp && (wireIpCsum === calcIpCsum);
+
+        const l4Start = 34;
+        let srcPort = state.srcPort;
+        let dstPort = state.dstPort;
+        let flagsByte = encodeTcpFlags(state.flags);
+        let activeFlagNames = decodeTcpFlags(flagsByte);
+        let wireL4Csum = 0;
+        let calcL4Csum = 0;
+        let l4CsumValid = false;
+        let payloadBytesCount = 0;
+
+        if (protoNum === 6 && len >= l4Start + 20) {
+          srcPort = (bytes[l4Start] << 8) | bytes[l4Start + 1];
+          dstPort = (bytes[l4Start + 2] << 8) | bytes[l4Start + 3];
+          flagsByte = bytes[l4Start + 13];
+          activeFlagNames = decodeTcpFlags(flagsByte);
+          wireL4Csum = (bytes[l4Start + 16] << 8) | bytes[l4Start + 17];
+
+          const tcpHdrLen = Math.max(20, ((bytes[l4Start + 12] >>> 4) & 0x0f) * 4);
+          const payloadStart = l4Start + tcpHdrLen;
+          payloadBytesCount = Math.max(0, len - payloadStart);
+
+          const srcOcts = parseIp(srcIp, [192, 168, 10, 42]);
+          const dstOcts = parseIp(dstIp, [93, 184, 216, 34]);
+          const segLen = len - l4Start;
+          const pseudo = [
+            ...srcOcts, ...dstOcts, 0x00, 6,
+            (segLen >>> 8) & 0xff, segLen & 0xff,
+            ...bytes.slice(l4Start)
+          ];
+          calcL4Csum = onesComplementChecksum(pseudo, 0, pseudo.length, 24 + 16);
+          l4CsumValid = wireL4Csum === calcL4Csum;
+        } else if (protoNum === 17 && len >= l4Start + 8) {
+          srcPort = (bytes[l4Start] << 8) | bytes[l4Start + 1];
+          dstPort = (bytes[l4Start + 2] << 8) | bytes[l4Start + 3];
+          wireL4Csum = (bytes[l4Start + 6] << 8) | bytes[l4Start + 7];
+          payloadBytesCount = Math.max(0, len - (l4Start + 8));
+
+          const srcOcts = parseIp(srcIp, [192, 168, 10, 42]);
+          const dstOcts = parseIp(dstIp, [1, 1, 1, 1]);
+          const dgLen = len - l4Start;
+          const pseudo = [
+            ...srcOcts, ...dstOcts, 0x00, 17,
+            (dgLen >>> 8) & 0xff, dgLen & 0xff,
+            ...bytes.slice(l4Start)
+          ];
+          calcL4Csum = onesComplementChecksum(pseudo, 0, pseudo.length, 14 + 6);
+          l4CsumValid = wireL4Csum === calcL4Csum;
+        }
+
+        const cards = [
+          {
+            title: "IPv4 Layer 3 Header",
+            badge: ipCsumValid ? `Checksum OK (${hexWord(calcIpCsum)})` : `Mismatch (Wire ${hexWord(wireIpCsum)} != ${hexWord(calcIpCsum)})`,
+            badgeKind: ipCsumValid ? "ok" : "bad",
+            rows: [
+              ["Source -> Dest IP", `${srcIp} -> ${dstIp}`],
+              ["Protocol / TTL", `${protoName} (${protoNum}) · TTL ${ttl}`],
+              ["IP Total Length", `${ipTotalLen} bytes`],
+              ["Live IPv4 Checksum", `${hexWord(calcIpCsum)} (${ipCsumValid ? "Valid" : "Invalid"})`]
+            ]
+          },
+          {
+            title: protoName === "TCP" ? "TCP Layer 4 Segment" : "UDP Layer 4 Datagram",
+            badge: l4CsumValid ? `${protoName} Csum OK (${hexWord(calcL4Csum)})` : `${protoName} Csum ${hexWord(calcL4Csum)}`,
+            badgeKind: l4CsumValid ? "ok" : "warn",
+            rows: protoName === "TCP"
+              ? [
+                  ["Ports", `Src ${srcPort} -> Dst ${dstPort}`],
+                  ["Active TCP Flags", `${activeFlagNames.length ? activeFlagNames.join(", ") : "NONE"} (0x${hexByte(flagsByte)})`],
+                  ["Payload Bytes", `${payloadBytesCount} bytes`],
+                  ["Live TCP Checksum", `${hexWord(calcL4Csum)} (Wire ${hexWord(wireL4Csum)})`]
+                ]
+              : [
+                  ["Ports", `Src ${srcPort} -> Dst ${dstPort}`],
+                  ["Datagram Length", `${8 + payloadBytesCount} bytes (8B hdr + ${payloadBytesCount}B data)`],
+                  ["Payload Bytes", `${payloadBytesCount} bytes`],
+                  ["Live UDP Checksum", `${hexWord(calcL4Csum)} (Wire ${hexWord(wireL4Csum)})`]
+                ]
+          }
+        ];
+
+        // Step-by-step analyst triage checklist
+        const steps = [];
+        let alerts = 0;
+        let watches = 0;
+
+        steps.push({
+          tag: ipCsumValid ? "PASS" : "ALERT",
+          kind: ipCsumValid ? "ok" : "bad",
+          title: "Step 1: Verify IPv4 Header Checksum",
+          text: ipCsumValid
+            ? `Computed RFC 1071 checksum ${hexWord(calcIpCsum)} matches header field ${hexWord(wireIpCsum)}.`
+            : `Header checksum ${hexWord(wireIpCsum)} does not match recalculated ${hexWord(calcIpCsum)}—inspect for bit errors or manual hex tampering.`
+        });
+        if (!ipCsumValid) alerts++;
+
+        const lowTtl = ttl <= 32;
+        steps.push({
+          tag: lowTtl ? "WATCH" : "PASS",
+          kind: lowTtl ? "warn" : "ok",
+          title: "Step 2: Evaluate TTL & Hop Distance",
+          text: `TTL is ${ttl}. Standard Linux/macOS initial TTL is typically 64 and Windows is 128; values <= 32 warrant closer hop-count review.`
+        });
+        if (lowTtl) watches++;
+
+        if (protoName === "TCP") {
+          const hasSyn = activeFlagNames.includes("SYN");
+          const hasAck = activeFlagNames.includes("ACK");
+          const hasRst = activeFlagNames.includes("RST");
+          const hasFin = activeFlagNames.includes("FIN");
+
+          if (hasSyn && hasFin) {
+            alerts++;
+            steps.push({
+              tag: "ALERT",
+              kind: "bad",
+              title: "Step 3: Flag Anomaly — SYN + FIN Set Together",
+              text: "Simultaneous SYN and FIN flags violate normal TCP handshake/teardown semantics and are a classic reconnaissance/evasion indicator."
+            });
+          } else if (hasSyn && !hasAck && payloadBytesCount === 0) {
+            watches++;
+            steps.push({
+              tag: "WATCH",
+              kind: "warn",
+              title: `Step 3: Unacknowledged SYN to Port ${dstPort}`,
+              text: `Zero-payload SYN targeting port ${dstPort}. A single SYN is normal for connection initiation, whereas high-rate uncompleted SYNs indicate a SYN scan or SYN flood.`
+            });
+          } else if (hasRst) {
+            watches++;
+            steps.push({
+              tag: "WATCH",
+              kind: "warn",
+              title: `Step 3: TCP RST Probe on Port ${dstPort}`,
+              text: `Reset flag set on flow ${srcIp}:${srcPort} -> ${dstIp}:${dstPort}. Indicates immediate session abort or closed-port response.`
+            });
+          } else {
+            steps.push({
+              tag: "PASS",
+              kind: "ok",
+              title: "Step 3: TCP Control Flag State Review",
+              text: `Flags [${activeFlagNames.join(", ") || "NONE"}] on port ${dstPort} with ${payloadBytesCount} payload bytes align with standard session traffic.`
+            });
+          }
+        } else {
+          steps.push({
+            tag: "PASS",
+            kind: "ok",
+            title: "Step 3: UDP Service & Amplification Check",
+            text: `UDP ${srcPort} -> ${dstPort} carries ${payloadBytesCount} payload bytes. For DNS (53) or NTP/memcached ports, check request/response size ratios.`
+          });
+        }
+
+        steps.push({
+          tag: "PASS",
+          kind: "ok",
+          title: "Step 4: Correlate 5-Tuple & Firewall Policy",
+          text: `Cross-check ${protoName} ${srcIp}:${srcPort} -> ${dstIp}:${dstPort} against ingress/egress ACLs, NAT translations, and baseline flow logs.`
+        });
+
+        let overall = { text: "Status: Nominal", cls: "badge-ok" };
+        if (alerts > 0) {
+          overall = { text: `Status: ${alerts} Alert Flagged`, cls: "badge-bad" };
+        } else if (watches > 0) {
+          overall = { text: `Status: ${watches} Watch Item${watches > 1 ? "s" : ""}`, cls: "badge-warn" };
+        }
+
+        return {
+          totalBytes: len,
+          srcIp,
+          dstIp,
+          srcPort,
+          dstPort,
+          protoName,
+          ttl,
+          payloadBytesCount,
+          activeFlagNames,
+          ipChecksum: hexWord(calcIpCsum),
+          ipChecksumValid: ipCsumValid,
+          l4Checksum: hexWord(calcL4Csum),
+          l4ChecksumValid: l4CsumValid,
+          cards,
+          steps,
+          overall
+        };
+      }
+
+      /**
+       * Renders all UI sections from current state and bytes.
+       */
+      function render() {
+        const analysis = analyzePacket(state.bytes);
+
+        state.lastReport = {
+          generatedAt: new Date().toISOString(),
+          scenario: state.activePreset,
+          totalFrameBytes: analysis.totalBytes,
+          sourceIp: analysis.srcIp,
+          destinationIp: analysis.dstIp,
+          sourcePort: analysis.srcPort,
+          destinationPort: analysis.dstPort,
+          protocol: analysis.protoName,
+          ttl: analysis.ttl,
+          payloadBytes: analysis.payloadBytesCount,
+          tcpFlags: analysis.protoName === "TCP" ? analysis.activeFlagNames : [],
+          ipv4Checksum: analysis.ipChecksum,
+          ipv4ChecksumValid: analysis.ipChecksumValid,
+          l4Checksum: analysis.l4Checksum,
+          l4ChecksumValid: analysis.l4ChecksumValid,
+          triageStatus: analysis.overall.text,
+          hexBytes: state.bytes.map(hexByte).join(" ")
+        };
+
+        // Preset button active states
+        dom.presetButtons.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.preset === state.activePreset);
+        });
+        if (dom.activeScenarioBadge) {
+          const presetObj = SCENARIOS[state.activePreset];
+          dom.activeScenarioBadge.textContent = `Active: ${presetObj ? presetObj.label : "Custom Flow"}`;
+        }
+
+        // Payload badge & TCP flags visibility
+        if (dom.payloadLenBadge) {
+          dom.payloadLenBadge.textContent = `${state.payloadLength} bytes`;
+        }
+
+        const isTcp = state.proto === "TCP";
+        if (dom.tcpFlagsPanel) {
+          dom.tcpFlagsPanel.classList.toggle("hidden", !isTcp);
+        }
+
+        const flagsByte = encodeTcpFlags(state.flags);
+        const flagList = decodeTcpFlags(flagsByte);
+        if (dom.tcpFlagsSummary) {
+          dom.tcpFlagsSummary.textContent = `0x${hexByte(flagsByte)} (${flagList.length ? flagList.join("+") : "NONE"})`;
+        }
+        dom.flagButtons.forEach((btn) => {
+          const fName = btn.dataset.flag;
+          btn.classList.toggle("is-on", Boolean(state.flags[fName]));
+        });
+
+        // Total frame size badge
+        if (dom.totalFrameBadge) {
+          dom.totalFrameBadge.textContent = `${state.bytes.length} bytes total`;
+        }
+
+        // Header breakdown cards
+        if (dom.headerCardsContainer) {
+          dom.headerCardsContainer.replaceChildren();
+          analysis.cards.forEach((cardData) => {
+            const cardEl = document.createElement("div");
+            cardEl.className = "card rounded-xl p-4";
+
+            const top = document.createElement("div");
+            top.className = "flex flex-wrap items-center justify-between gap-2 border-b border-[#312754] pb-2";
+
+            const heading = document.createElement("h3");
+            heading.className = "text-sm font-bold text-white";
+            heading.textContent = cardData.title;
+
+            const badge = document.createElement("span");
+            badge.className = `${
+              cardData.badgeKind === "bad" ? "badge-bad" :
+              cardData.badgeKind === "warn" ? "badge-warn" : "badge-ok"
+            } font-mono-tech rounded-full px-2.5 py-0.5 text-xs font-semibold`;
+            badge.textContent = cardData.badge;
+
+            top.appendChild(heading);
+            top.appendChild(badge);
+
+            const dl = document.createElement("dl");
+            dl.className = "mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2";
+
+            cardData.rows.forEach(([k, v]) => {
+              const box = document.createElement("div");
+              box.className = "rounded-lg bg-[#141124] px-3 py-2";
+
+              const dt = document.createElement("dt");
+              dt.className = "muted text-[11px] font-semibold uppercase tracking-wide";
+              dt.textContent = k;
+
+              const dd = document.createElement("dd");
+              dd.className = "font-mono-tech mt-0.5 break-all text-xs font-semibold text-white";
+              dd.textContent = v;
+
+              box.appendChild(dt);
+              box.appendChild(dd);
+              dl.appendChild(box);
+            });
+
+            cardEl.appendChild(top);
+            cardEl.appendChild(dl);
+            dom.headerCardsContainer.appendChild(cardEl);
+          });
+        }
+
+        // Clickable hex dump tokens
+        if (dom.hexDumpContainer) {
+          dom.hexDumpContainer.replaceChildren();
+          state.bytes.forEach((b, idx) => {
+            const meta = inspectByteOffset(state.bytes, idx);
+            const grpClass =
+              meta && meta.group === "eth" ? "byte-eth" :
+              meta && meta.group === "ipv4" ? "byte-ipv4" :
+              meta && meta.group === "l4" ? "byte-l4" : "byte-payload";
+
+            const token = document.createElement("span");
+            token.className = `byte-token ${grpClass}${state.selectedByte === idx ? " byte-selected" : ""}`;
+            token.textContent = hexByte(b);
+            token.title = meta ? `${meta.label}: 0x${hexByte(b)}` : `Byte ${idx}`;
+            token.addEventListener("click", () => {
+              state.selectedByte = idx;
+              render();
+            });
+            dom.hexDumpContainer.appendChild(token);
+          });
+        }
+
+        // Selected byte inspector text
+        if (dom.byteInspectorReadout) {
+          if (state.selectedByte !== null && state.selectedByte < state.bytes.length) {
+            const idx = state.selectedByte;
+            const val = state.bytes[idx];
+            const meta = inspectByteOffset(state.bytes, idx);
+            dom.byteInspectorReadout.textContent =
+              `Byte #${idx} (0x${idx.toString(16).padStart(2, "0").toUpperCase()}) · Hex 0x${hexByte(val)} · Dec ${val} · ${meta.label} — ${meta.desc}`;
+          } else {
+            dom.byteInspectorReadout.textContent =
+              "Click any hex byte token above to inspect its byte index, hex/decimal value, and protocol field.";
+          }
+        }
+
+        // Editable hex textarea
+        if (dom.hexEditorInput) {
+          const lines = [];
+          for (let i = 0; i < state.bytes.length; i += 16) {
+            lines.push(state.bytes.slice(i, i + 16).map(hexByte).join(" "));
+          }
+          dom.hexEditorInput.value = lines.join("\n");
+        }
+
+        // Triage checklist
+        if (dom.overallTriageBadge) {
+          dom.overallTriageBadge.textContent = analysis.overall.text;
+          dom.overallTriageBadge.className = `${analysis.overall.cls} font-mono-tech rounded-full px-3 py-1 text-xs font-semibold`;
+        }
+
+        if (dom.triageStepsContainer) {
+          dom.triageStepsContainer.replaceChildren();
+          analysis.steps.forEach((step) => {
+            const box = document.createElement("div");
+            box.className = "card rounded-xl p-4";
+
+            const head = document.createElement("div");
+            head.className = "flex items-center justify-between gap-2";
+
+            const title = document.createElement("h3");
+            title.className = "text-sm font-bold text-white";
+            title.textContent = step.title;
+
+            const badge = document.createElement("span");
+            badge.className = `${
+              step.kind === "bad" ? "badge-bad" :
+              step.kind === "warn" ? "badge-warn" : "badge-ok"
+            } font-mono-tech rounded-full px-2 py-0.5 text-[11px] font-semibold`;
+            badge.textContent = step.tag;
+
+            head.appendChild(title);
+            head.appendChild(badge);
+
+            const p = document.createElement("p");
+            p.className = "muted mt-2 text-xs leading-relaxed";
+            p.textContent = step.text;
+
+            box.appendChild(head);
+            box.appendChild(p);
+            dom.triageStepsContainer.appendChild(box);
+          });
+        }
+      }
+
+      function rebuildFromInputs() {
+        state.srcIp = dom.srcIpInput ? dom.srcIpInput.value.trim() : state.srcIp;
+        state.dstIp = dom.dstIpInput ? dom.dstIpInput.value.trim() : state.dstIp;
+        state.srcPort = dom.srcPortInput ? Math.max(0, Math.min(65535, Number(dom.srcPortInput.value) || 0)) : state.srcPort;
+        state.dstPort = dom.dstPortInput ? Math.max(0, Math.min(65535, Number(dom.dstPortInput.value) || 0)) : state.dstPort;
+        state.proto = dom.protoSelect ? dom.protoSelect.value : state.proto;
+        state.ttl = dom.ttlInput ? Math.max(1, Math.min(255, Number(dom.ttlInput.value) || 64)) : state.ttl;
+        state.payloadLength = dom.payloadLenInput
+          ? Math.max(0, Math.min(256, Number(dom.payloadLenInput.value) || 0))
+          : state.payloadLength;
+
+        state.bytes = buildPacketBytes();
+        state.selectedByte = null;
+        render();
+      }
+
+      function applyPreset(presetKey) {
+        const preset = SCENARIOS[presetKey];
+        if (!preset) return;
+
+        state.activePreset = presetKey;
+        state.srcIp = preset.srcIp;
+        state.dstIp = preset.dstIp;
+        state.srcPort = preset.srcPort;
+        state.dstPort = preset.dstPort;
+        state.proto = preset.proto;
+        state.ttl = preset.ttl;
+        state.payloadLength = preset.payloadLength;
+        state.flags = Object.assign(
+          { SYN: false, ACK: false, FIN: false, RST: false, PSH: false, URG: false },
+          preset.flags || {}
+        );
+
+        if (dom.srcIpInput) dom.srcIpInput.value = state.srcIp;
+        if (dom.dstIpInput) dom.dstIpInput.value = state.dstIp;
+        if (dom.srcPortInput) dom.srcPortInput.value = String(state.srcPort);
+        if (dom.dstPortInput) dom.dstPortInput.value = String(state.dstPort);
+        if (dom.protoSelect) dom.protoSelect.value = state.proto;
+        if (dom.ttlInput) dom.ttlInput.value = String(state.ttl);
+        if (dom.payloadLenInput) dom.payloadLenInput.value = String(state.payloadLength);
+
+        state.bytes = buildPacketBytes();
+        state.selectedByte = null;
+        render();
+        notify(`Loaded "${preset.label}" scenario and recalculated header checksums.`, false);
+      }
+
+      function applyHexEdits() {
+        if (!dom.hexEditorInput) return;
+        const cleaned = dom.hexEditorInput.value
+          .replace(/0x/gi, "")
+          .replace(/[^0-9a-fA-F]/g, " ")
+          .trim();
+
+        if (!cleaned) {
+          notify("Hex editor is empty. Provide at least 34 bytes for an IPv4 frame.", true);
+          return;
+        }
+
+        const tokens = cleaned.split(/\s+/).filter(Boolean);
+        const nextBytes = [];
+        for (const tok of tokens) {
+          if (!/^[0-9a-fA-F]{1,2}$/.test(tok)) {
+            notify(`Invalid hex token "${tok}". Use hex values from 00 to FF.`, true);
+            return;
+          }
+          nextBytes.push(parseInt(tok, 16) & 0xff);
+        }
+
+        if (nextBytes.length < 34) {
+          notify(`Only ${nextBytes.length} bytes provided. Enter at least 34 bytes for Ethernet + IPv4.`, true);
+          return;
+        }
+
+        state.bytes = nextBytes;
+        state.selectedByte = 0;
+
+        // Sync visible header fields when IPv4 + L4 bytes are present
+        state.srcIp = formatIpFromBytes(nextBytes, 26);
+        state.dstIp = formatIpFromBytes(nextBytes, 30);
+        state.ttl = nextBytes[22];
+        const protoNum = nextBytes[23];
+        state.proto = protoNum === 17 ? "UDP" : "TCP";
+
+        if (protoNum === 6 && nextBytes.length >= 54) {
+          state.srcPort = (nextBytes[34] << 8) | nextBytes[35];
+          state.dstPort = (nextBytes[36] << 8) | nextBytes[37];
+          const fByte = nextBytes[47];
+          state.flags = {
+            FIN: Boolean(fByte & 0x01),
+            SYN: Boolean(fByte & 0x02),
+            RST: Boolean(fByte & 0x04),
+            PSH: Boolean(fByte & 0x08),
+            ACK: Boolean(fByte & 0x10),
+            URG: Boolean(fByte & 0x20)
+          };
+          const tcpHdrLen = Math.max(20, ((nextBytes[46] >>> 4) & 0x0f) * 4);
+          state.payloadLength = Math.max(0, nextBytes.length - (34 + tcpHdrLen));
+        } else if (protoNum === 17 && nextBytes.length >= 42) {
+          state.srcPort = (nextBytes[34] << 8) | nextBytes[35];
+          state.dstPort = (nextBytes[36] << 8) | nextBytes[37];
+          state.payloadLength = Math.max(0, nextBytes.length - 42);
+        }
+
+        if (dom.srcIpInput) dom.srcIpInput.value = state.srcIp;
+        if (dom.dstIpInput) dom.dstIpInput.value = state.dstIp;
+        if (dom.srcPortInput) dom.srcPortInput.value = String(state.srcPort);
+        if (dom.dstPortInput) dom.dstPortInput.value = String(state.dstPort);
+        if (dom.protoSelect) dom.protoSelect.value = state.proto;
+        if (dom.ttlInput) dom.ttlInput.value = String(state.ttl);
+        if (dom.payloadLenInput) dom.payloadLenInput.value = String(state.payloadLength);
+
+        render();
+        notify(`Applied ${nextBytes.length} hex bytes and checked header integrity.`, false);
+      }
+
+      function copyJsonReport() {
+        if (!state.lastReport) return;
+        const payloadStr = JSON.stringify(state.lastReport, null, 2);
+
+        const done = (ok) => {
+          notify(
+            ok ? "Copied JSON packet report to clipboard." : "Clipboard access unavailable in this browser frame.",
+            !ok
+          );
+        };
+
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = payloadStr;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            done(true);
+            return;
+          }
+        } catch (_err) {
+          // Fallback to navigator.clipboard
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(payloadStr).then(() => done(true), () => done(false));
+        } else {
+          done(false);
+        }
+      }
+
+      function downloadStandaloneHtml() {
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          const banner = clone.querySelector("#statusBanner");
+          if (banner) {
+            banner.textContent = "";
+            banner.classList.add("hidden");
+          }
+          const htmlStr = "<!DOCTYPE html>\n" + clone.outerHTML;
+          const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "packet-header-tcp-udp-inspector.html";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          notify("Downloaded standalone packet-header-tcp-udp-inspector.html.", false);
+        } catch (err) {
+          console.error("Failed to download standalone HTML:", err);
+          notify("Could not download file in this browser environment.", true);
+        }
+      }
+
+      function init() {
+        dom.presetButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            applyPreset(btn.dataset.preset);
+          });
+        });
+
+        [
+          dom.srcIpInput,
+          dom.dstIpInput,
+          dom.srcPortInput,
+          dom.dstPortInput,
+          dom.ttlInput,
+          dom.payloadLenInput
+        ].forEach((input) => {
+          if (!input) return;
+          input.addEventListener("input", rebuildFromInputs);
+          input.addEventListener("change", rebuildFromInputs);
+        });
+
+        if (dom.protoSelect) {
+          dom.protoSelect.addEventListener("change", rebuildFromInputs);
+        }
+
+        dom.flagButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const flag = btn.dataset.flag;
+            if (!flag || !(flag in state.flags)) return;
+            state.flags[flag] = !state.flags[flag];
+            rebuildFromInputs();
+          });
+        });
+
+        if (dom.applyHexBtn) {
+          dom.applyHexBtn.addEventListener("click", applyHexEdits);
+        }
+
+        if (dom.syncFromHeaderBtn) {
+          dom.syncFromHeaderBtn.addEventListener("click", () => {
+            rebuildFromInputs();
+            notify("Rebuilt raw frame bytes and recomputed IPv4/L4 checksums from header fields.", false);
+          });
+        }
+
+        if (dom.copyJsonBtn) {
+          dom.copyJsonBtn.addEventListener("click", copyJsonReport);
+        }
+
+        if (dom.downloadHtmlBtn) {
+          dom.downloadHtmlBtn.addEventListener("click", downloadStandaloneHtml);
+        }
+
+        applyPreset("benign-https");
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
