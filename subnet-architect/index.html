@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subnet &amp; CIDR Network Architecture Calculator</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --card: #162033;
+      --border: #26344d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding: 28px 16px 64px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    h1 { font-size: clamp(1.4rem, 3vw, 1.85rem); line-height: 1.2; }
+    h2 { font-size: 1.08rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; max-width: 72ch; }
+
+    .top-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+    }
+
+    .top-link:hover { border-color: var(--accent); }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #061322;
+      border: none;
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-family: var(--mono);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat .k {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat .v {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .stat .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: var(--mono);
+    }
+
+    .binary-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      display: grid;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .bit-net { color: var(--accent); font-weight: 700; }
+    .bit-host { color: var(--muted); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel">
+      <div class="header-row">
+        <div>
+          <h1>Subnet &amp; CIDR Network Architecture Calculator</h1>
+          <p class="sub">
+            Compute IPv4 network boundaries, firewall wildcard masks, usable host ranges, RFC 1918 scope, and subnet segmentation plans locally in your browser.
+          </p>
+        </div>
+        <a class="top-link" href="../index.html">← Portfolio</a>
+      </div>
+
+      <div class="controls-grid">
+        <div class="field">
+          <label for="ipInput">IPv4 Address (or IP/CIDR)</label>
+          <input id="ipInput" type="text" value="10.24.16.45" placeholder="192.168.10.1" />
+        </div>
+        <div class="field">
+          <label for="cidrSelect">Prefix Length (CIDR)</label>
+          <select id="cidrSelect"></select>
+        </div>
+        <div class="field">
+          <label for="splitSelect">Subnet Segmentation Split</label>
+          <select id="splitSelect">
+            <option value="1">No split (1 network)</option>
+            <option value="2">Split into 2 subnets (+1 bit)</option>
+            <option value="4" selected>Split into 4 subnets (+2 bits)</option>
+            <option value="8">Split into 8 subnets (+3 bits)</option>
+            <option value="16">Split into 16 subnets (+4 bits)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="primary" id="calcBtn">Calculate Network</button>
+        <button type="button" id="presetCorpBtn">Preset: 10.24.16.45 /22</button>
+        <button type="button" id="presetHomeBtn">Preset: 192.168.1.10 /24</button>
+        <button type="button" id="presetP2PBtn">Preset: 172.16.5.2 /30</button>
+        <button type="button" id="copyPlanBtn">Copy Summary</button>
+        <button type="button" id="exportJsonBtn">Export JSON</button>
+      </div>
+
+      <div class="error-banner" id="errorBanner"></div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat">
+        <div class="k">Network &amp; CIDR</div>
+        <div class="v" id="netCidrStat">—</div>
+        <div class="hint" id="scopeStat">Scope: —</div>
+      </div>
+      <div class="stat">
+        <div class="k">Subnet &amp; Wildcard Mask</div>
+        <div class="v" id="maskStat">—</div>
+        <div class="hint" id="wildcardStat">Wildcard (ACL): —</div>
+      </div>
+      <div class="stat">
+        <div class="k">Usable Host Range</div>
+        <div class="v" id="rangeStat">—</div>
+        <div class="hint" id="hostCountStat">Usable Hosts: —</div>
+      </div>
+      <div class="stat">
+        <div class="k">Broadcast Address</div>
+        <div class="v" id="broadcastStat">—</div>
+        <div class="hint" id="totalAddrStat">Total Addresses: —</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Bitwise Network vs. Host Boundary</h2>
+      <div class="binary-box" id="binaryBox"></div>
+    </section>
+
+    <section class="panel">
+      <div class="header-row">
+        <div>
+          <h2>Subnet Segmentation Plan</h2>
+          <p class="sub" id="splitSub">Equal-sized subnets carved from the parent CIDR block.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Subnet CIDR</th>
+              <th>Subnet Mask</th>
+              <th>First Usable</th>
+              <th>Last Usable</th>
+              <th>Broadcast</th>
+              <th>Usable Hosts</th>
+            </tr>
+          </thead>
+          <tbody id="subnetTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ipInput = document.getElementById("ipInput");
+    const cidrSelect = document.getElementById("cidrSelect");
+    const splitSelect = document.getElementById("splitSelect");
+    const errorBanner = document.getElementById("errorBanner");
+
+    const netCidrStat = document.getElementById("netCidrStat");
+    const scopeStat = document.getElementById("scopeStat");
+    const maskStat = document.getElementById("maskStat");
+    const wildcardStat = document.getElementById("wildcardStat");
+    const rangeStat = document.getElementById("rangeStat");
+    const hostCountStat = document.getElementById("hostCountStat");
+    const broadcastStat = document.getElementById("broadcastStat");
+    const totalAddrStat = document.getElementById("totalAddrStat");
+    const binaryBox = document.getElementById("binaryBox");
+    const subnetTableBody = document.getElementById("subnetTableBody");
+    const splitSub = document.getElementById("splitSub");
+
+    let currentReport = null;
+
+    function ipToInt(ip) {
+      const parts = ip.trim().split(".");
+      if (parts.length !== 4) return null;
+      let num = 0;
+      for (const p of parts) {
+        if (!/^\d+$/.test(p)) return null;
+        const val = Number(p);
+        if (val < 0 || val > 255) return null;
+        num = ((num << 8) | val) >>> 0;
+      }
+      return num;
+    }
+
+    function intToIp(num) {
+      return [
+        (num >>> 24) & 255,
+        (num >>> 16) & 255,
+        (num >>> 8) & 255,
+        num & 255
+      ].join(".");
+    }
+
+    function prefixToMask(prefix) {
+      return prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    }
+
+    function classifyScope(ipInt) {
+      const a = (ipInt >>> 24) & 255;
+      const b = (ipInt >>> 16) & 255;
+      if (a === 10) return "RFC 1918 Private (Class A block)";
+      if (a === 172 && b >= 16 && b <= 31) return "RFC 1918 Private (172.16.0.0/12)";
+      if (a === 192 && b === 168) return "RFC 1918 Private (192.168.0.0/16)";
+      if (a === 127) return "Loopback (127.0.0.0/8)";
+      if (a === 169 && b === 254) return "APIPA Link-Local (169.254.0.0/16)";
+      if (a === 100 && b >= 64 && b <= 127) return "CGNAT Shared Space (100.64.0.0/10)";
+      if (a >= 224 && a <= 239) return "Multicast (224.0.0.0/4)";
+      return "Public / Routable IPv4";
+    }
+
+    function formatColoredBits(ipInt, prefix) {
+      const bin = ipInt.toString(2).padStart(32, "0");
+      let out = "";
+      for (let i = 0; i < 32; i++) {
+        if (i > 0 && i % 8 === 0) out += ".";
+        const cls = i < prefix ? "bit-net" : "bit-host";
+        out += `<span class="${cls}">${bin[i]}</span>`;
+      }
+      return out;
+    }
+
+    function getHostBounds(netInt, bcastInt, prefix) {
+      if (prefix === 32) {
+        return { first: intToIp(netInt), last: intToIp(netInt), usable: 1 };
+      }
+      if (prefix === 31) {
+        return { first: intToIp(netInt), last: intToIp(bcastInt), usable: 2 };
+      }
+      const total = Math.pow(2, 32 - prefix);
+      return {
+        first: intToIp((netInt + 1) >>> 0),
+        last: intToIp((bcastInt - 1) >>> 0),
+        usable: Math.max(0, total - 2)
+      };
+    }
+
+    function populateCidrSelect() {
+      for (let p = 8; p <= 32; p++) {
+        const opt = document.createElement("option");
+        opt.value = String(p);
+        opt.textContent = `/${p} (${intToIp(prefixToMask(p))})`;
+        if (p === 22) opt.selected = true;
+        cidrSelect.appendChild(opt);
+      }
+    }
+
+    function calculate() {
+      let raw = ipInput.value.trim();
+      let prefix = Number(cidrSelect.value);
+
+      if (raw.includes("/")) {
+        const [ipPart, pPart] = raw.split("/");
+        const parsedPrefix = Number(pPart);
+        if (Number.isInteger(parsedPrefix) && parsedPrefix >= 8 && parsedPrefix <= 32) {
+          prefix = parsedPrefix;
+          cidrSelect.value = String(prefix);
+          raw = ipPart.trim();
+          ipInput.value = raw;
+        }
+      }
+
+      const ipInt = ipToInt(raw);
+      if (ipInt === null) {
+        errorBanner.style.display = "block";
+        errorBanner.textContent = "Invalid IPv4 address. Enter four octets between 0 and 255 (e.g., 10.24.16.45).";
+        return;
+      }
+
+      errorBanner.style.display = "none";
+
+      const maskInt = prefixToMask(prefix);
+      const wildcardInt = (~maskInt) >>> 0;
+      const netInt = (ipInt & maskInt) >>> 0;
+      const bcastInt = (netInt | wildcardInt) >>> 0;
+      const totalAddresses = Math.pow(2, 32 - prefix);
+      const bounds = getHostBounds(netInt, bcastInt, prefix);
+
+      netCidrStat.textContent = `${intToIp(netInt)}/${prefix}`;
+      scopeStat.textContent = classifyScope(ipInt);
+      maskStat.textContent = intToIp(maskInt);
+      wildcardStat.textContent = `Wildcard (ACL): ${intToIp(wildcardInt)}`;
+      rangeStat.textContent = prefix >= 31 ? `${bounds.first} – ${bounds.last}` : `${bounds.first} – ${bounds.last}`;
+      hostCountStat.textContent = `Usable Hosts: ${bounds.usable.toLocaleString()}`;
+      broadcastStat.textContent = prefix === 32 ? "N/A (/32 host)" : intToIp(bcastInt);
+      totalAddrStat.textContent = `Total Addresses: ${totalAddresses.toLocaleString()}`;
+
+      binaryBox.innerHTML = `
+        <div><strong>IPv4 Address:</strong> ${formatColoredBits(ipInt, prefix)}</div>
+        <div><strong>Subnet Mask :</strong> ${formatColoredBits(maskInt, prefix)}</div>
+        <div><strong>Network ID  :</strong> ${formatColoredBits(netInt, prefix)}</div>
+        <div style="color: var(--muted); font-size: 0.78rem; margin-top: 2px;">
+          <span class="bit-net">Blue bits (${prefix})</span> = Network Prefix · <span class="bit-host">Gray bits (${32 - prefix})</span> = Host Identifier
+        </div>
+      `;
+
+      const splitCount = Number(splitSelect.value);
+      const extraBits = Math.log2(splitCount);
+      const childPrefix = prefix + extraBits;
+
+      if (childPrefix > 32) {
+        splitSub.textContent = `Cannot split /${prefix} into ${splitCount} subnets (exceeds /32).`;
+        subnetTableBody.innerHTML = `<tr><td colspan="7" style="color: var(--warn);">Select fewer subnets or a larger parent prefix.</td></tr>`;
+        currentReport = null;
+        return;
+      }
+
+      const childMaskInt = prefixToMask(childPrefix);
+      const childWildcardInt = (~childMaskInt) >>> 0;
+      const blockSize = Math.pow(2, 32 - childPrefix);
+
+      splitSub.textContent = `${splitCount} equal /${childPrefix} subnet${splitCount > 1 ? "s" : ""} carved from ${intToIp(netInt)}/${prefix}`;
+
+      const subnets = [];
+      const rows = [];
+
+      for (let i = 0; i < splitCount; i++) {
+        const subNetInt = (netInt + i * blockSize) >>> 0;
+        const subBcastInt = (subNetInt | childWildcardInt) >>> 0;
+        const subBounds = getHostBounds(subNetInt, subBcastInt, childPrefix);
+
+        const item = {
+          index: i + 1,
+          cidr: `${intToIp(subNetInt)}/${childPrefix}`,
+          mask: intToIp(childMaskInt),
+          firstUsable: subBounds.first,
+          lastUsable: subBounds.last,
+          broadcast: childPrefix === 32 ? "N/A" : intToIp(subBcastInt),
+          usableHosts: subBounds.usable
+        };
+        subnets.push(item);
+
+        rows.push(`
+          <tr>
+            <td>${item.index}</td>
+            <td style="color: var(--accent); font-weight: 700;">${item.cidr}</td>
+            <td>${item.mask}</td>
+            <td>${item.firstUsable}</td>
+            <td>${item.lastUsable}</td>
+            <td>${item.broadcast}</td>
+            <td>${item.usableHosts.toLocaleString()}</td>
+          </tr>
+        `);
+      }
+
+      subnetTableBody.innerHTML = rows.join("");
+
+      currentReport = {
+        inputIp: raw,
+        networkCidr: `${intToIp(netInt)}/${prefix}`,
+        scope: classifyScope(ipInt),
+        subnetMask: intToIp(maskInt),
+        wildcardMask: intToIp(wildcardInt),
+        firstUsable: bounds.first,
+        lastUsable: bounds.last,
+        broadcast: prefix === 32 ? null : intToIp(bcastInt),
+        usableHosts: bounds.usable,
+        subnets
+      };
+    }
+
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+    cidrSelect.addEventListener("change", calculate);
+    splitSelect.addEventListener("change", calculate);
+    ipInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") calculate();
+    });
+
+    document.getElementById("presetCorpBtn").addEventListener("click", () => {
+      ipInput.value = "10.24.16.45";
+      cidrSelect.value = "22";
+      splitSelect.value = "4";
+      calculate();
+    });
+
+    document.getElementById("presetHomeBtn").addEventListener("click", () => {
+      ipInput.value = "192.168.1.10";
+      cidrSelect.value = "24";
+      splitSelect.value = "4";
+      calculate();
+    });
+
+    document.getElementById("presetP2PBtn").addEventListener("click", () => {
+      ipInput.value = "172.16.5.2";
+      cidrSelect.value = "30";
+      splitSelect.value = "1";
+      calculate();
+    });
+
+    document.getElementById("copyPlanBtn").addEventListener("click", async () => {
+      if (!currentReport) return;
+      const lines = [
+        `Network: ${currentReport.networkCidr} (${currentReport.scope})`,
+        `Mask: ${currentReport.subnetMask} | Wildcard: ${currentReport.wildcardMask}`,
+        `Usable Range: ${currentReport.firstUsable} - ${currentReport.lastUsable} (${currentReport.usableHosts.toLocaleString()} hosts)`,
+        `Broadcast: ${currentReport.broadcast || "N/A"}`,
+        `Subnets (${currentReport.subnets.length}):`,
+        ...currentReport.subnets.map(s => `  #${s.index} ${s.cidr} (${s.firstUsable} - ${s.lastUsable})`)
+      ].join("\n");
+      await navigator.clipboard.writeText(lines);
+      const btn = document.getElementById("copyPlanBtn");
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = orig; }, 1200);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      if (!currentReport) return;
+      const blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "subnet-architecture-plan.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    populateCidrSelect();
+    calculate();
+  </script>
+</body>
+</html>
