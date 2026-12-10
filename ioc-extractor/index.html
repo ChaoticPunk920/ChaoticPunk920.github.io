@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IOC &amp; Threat Indicator Extractor</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --card: #162033;
+      --border: #26344d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    h1 { font-size: 1.45rem; }
+    p.sub { color: var(--muted); font-size: 0.92rem; }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #061322; border: none; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .bucket {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .bucket-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .bucket-head h2 { font-size: 0.98rem; }
+
+    .count {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .ioc-list {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    .ioc-list li {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+
+    .empty { color: var(--muted); font-family: var(--sans); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel">
+      <div>
+        <h1>IOC &amp; Threat Indicator Extractor</h1>
+        <p class="sub">
+          Parse unstructured security notes, alerts, or advisories locally in your browser to pull unique IPv4 addresses, URLs, domains, hashes, and CVE identifiers.
+        </p>
+      </div>
+      <textarea id="rawInput" placeholder="Paste threat notes, logs, or advisory text..."></textarea>
+      <div class="actions">
+        <button class="primary" id="extractBtn">Extract IOCs</button>
+        <button id="sampleBtn">Load Sample Advisory</button>
+        <button id="copyAllBtn">Copy Summary</button>
+        <button id="exportJsonBtn">Export JSON</button>
+        <button id="clearBtn">Clear</button>
+      </div>
+    </section>
+
+    <section class="grid" id="bucketsGrid"></section>
+  </div>
+
+  <script>
+    const SAMPLE_TEXT = [
+      "Incident Note: C2 beacon observed from 198.51.100.77 and 203.0.113.92 contacting hxxps://update-check.example[.]org/payload.bin",
+      "Affected host referenced CVE-2025-12345 and CVE-2024-98765 on internal subnet 10.20.4.15.",
+      "SHA256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "MD5: 5d41402abc4b2a76b9719d911017c592"
+    ].join("\n");
+
+    const rawInput = document.getElementById("rawInput");
+    const bucketsGrid = document.getElementById("bucketsGrid");
+    let lastExtracted = { ips: [], urls: [], domains: [], hashes: [], cves: [] };
+
+    function defangNormalize(text) {
+      return text
+        .replace(/hxxp/gi, "http")
+        .replace(/\[\.\]/g, ".");
+    }
+
+    function uniqueMatches(text, regex) {
+      const matches = text.match(regex) || [];
+      return [...new Set(matches.map(m => m.trim()))];
+    }
+
+    function extractAll() {
+      const normalized = defangNormalize(rawInput.value);
+
+      const rawIps = uniqueMatches(normalized, /\b(?:(?:25[0-5]|2[0-4]\d|1?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|1?\d\d?)\b/g);
+      const urls = uniqueMatches(normalized, /\bhttps?:\/\/[^\s"'<>)\]]+/gi);
+      const cves = uniqueMatches(normalized.toUpperCase(), /\bCVE-\d{4}-\d{4,7}\b/g);
+      const hashes = uniqueMatches(normalized, /\b(?:[a-fA-F0-9]{64}|[a-fA-F0-9]{40}|[a-fA-F0-9]{32})\b/g);
+
+      const urlHosts = new Set();
+      urls.forEach(u => {
+        try {
+          urlHosts.add(new URL(u).hostname.toLowerCase());
+        } catch (_) {}
+      });
+
+      const candidateDomains = uniqueMatches(
+        normalized.toLowerCase(),
+        /\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|co|gov|edu|xyz|top|info|biz|dev|app|ru|cn|tk|pw)\b/g
+      );
+      const domains = [...new Set([...urlHosts, ...candidateDomains])];
+
+      lastExtracted = {
+        ips: rawIps,
+        urls,
+        domains,
+        hashes,
+        cves
+      };
+
+      renderBuckets();
+    }
+
+    function renderBuckets() {
+      const defs = [
+        { key: "ips", title: "IPv4 Addresses" },
+        { key: "urls", title: "URLs" },
+        { key: "domains", title: "Domains & Hosts" },
+        { key: "hashes", title: "File Hashes (MD5/SHA)" },
+        { key: "cves", title: "CVE Identifiers" }
+      ];
+
+      bucketsGrid.innerHTML = defs.map(b => {
+        const items = lastExtracted[b.key];
+        const listHtml = items.length
+          ? items.map(val => `<li>${val.replace(/</g, "&lt;")}</li>`).join("")
+          : `<li class="empty">None found</li>`;
+
+        return `
+          <article class="bucket">
+            <div class="bucket-head">
+              <h2>${b.title}</h2>
+              <span class="count">${items.length}</span>
+            </div>
+            <ul class="ioc-list">${listHtml}</ul>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("extractBtn").addEventListener("click", extractAll);
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      rawInput.value = SAMPLE_TEXT;
+      extractAll();
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      rawInput.value = "";
+      extractAll();
+    });
+    document.getElementById("copyAllBtn").addEventListener("click", async () => {
+      const summary = [
+        `IPs: ${lastExtracted.ips.join(", ") || "none"}`,
+        `URLs: ${lastExtracted.urls.join(", ") || "none"}`,
+        `Domains: ${lastExtracted.domains.join(", ") || "none"}`,
+        `Hashes: ${lastExtracted.hashes.join(", ") || "none"}`,
+        `CVEs: ${lastExtracted.cves.join(", ") || "none"}`
+      ].join("\n");
+      await navigator.clipboard.writeText(summary);
+      const btn = document.getElementById("copyAllBtn");
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    });
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = {
+        extractedAt: new Date().toISOString(),
+        indicators: lastExtracted
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "extracted-iocs.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    rawInput.value = SAMPLE_TEXT;
+    extractAll();
+  </script>
+</body>
+</html>
