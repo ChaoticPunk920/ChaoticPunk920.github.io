@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aestas Chaosia's Portfolio</title>
+  <title>ChaoticPunk920 — Portfolio</title>
   <style>
     :root {
       --bg: #0f0a1a;
       --surface: rgba(255, 255, 255, 0.04);
       --surface-hover: rgba(255, 255, 255, 0.08);
       --border: rgba(255, 255, 255, 0.14);
+      --divider: rgba(167, 139, 250, 0.24);
       --text: #f3f0fa;
       --muted: #b8aed0;
       --accent: #7c3aed;
       --accent-hover: #6d28d9;
       --badge-bg: rgba(139, 92, 246, 0.22);
       --badge-border: rgba(167, 139, 250, 0.4);
+      --lang-bg: rgba(56, 189, 248, 0.14);
+      --lang-border: rgba(56, 189, 248, 0.35);
     }
 
     * {
@@ -32,29 +35,56 @@
     }
 
     header {
+      position: relative;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 3.5rem 1.25rem 1.5rem;
-      border-bottom: 1px solid var(--border);
+      padding: 3.75rem 1.25rem 2.75rem;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      left: 1.25rem;
+      right: 1.25rem;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--divider), transparent);
     }
 
     header h1 {
-      margin: 0 0 0.5rem;
+      margin: 0 0 0.6rem;
       font-size: clamp(1.85rem, 4vw, 2.5rem);
       letter-spacing: -0.02em;
     }
 
     header p {
-      margin: 0;
+      margin: 0 0 1.1rem;
       color: var(--muted);
-      max-width: 640px;
+      max-width: 680px;
       font-size: 1.05rem;
+    }
+
+    .language-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+
+    .lang-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--lang-bg);
+      border: 1px solid var(--lang-border);
+      color: #e0f2fe;
     }
 
     .projects-section {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 2.25rem 1.25rem 4rem;
+      padding: 3.25rem 1.25rem 4.75rem;
     }
 
     .projects-toolbar {
@@ -63,7 +93,7 @@
       gap: 0.75rem;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
+      margin-bottom: 1.15rem;
     }
 
     .projects-toolbar h2 {
@@ -104,20 +134,20 @@
     .project-count {
       font-size: 0.95rem;
       color: var(--muted);
-      margin: 0 0 1.35rem;
+      margin: 0 0 1.6rem;
     }
 
     .projects-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 1.25rem;
+      gap: 1.35rem;
     }
 
     .project-item {
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
-      padding: 1.25rem;
+      padding: 1.3rem;
       border-radius: 0.85rem;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -211,19 +241,40 @@
     }
 
     footer {
+      position: relative;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 1.5rem 1.25rem 2.5rem;
-      border-top: 1px solid var(--border);
+      padding: 2.25rem 1.25rem 3rem;
       color: var(--muted);
       font-size: 0.9rem;
+    }
+
+    footer::before {
+      content: "";
+      position: absolute;
+      left: 1.25rem;
+      right: 1.25rem;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--divider), transparent);
     }
   </style>
 </head>
 <body>
   <header>
     <h1>ChaoticPunk920</h1>
-    <p>Client-side cybersecurity tools, networking calculators, and browser security assistants.</p>
+    <p>Client-side cybersecurity tools, networking calculators, and multi-language security utilities.</p>
+    <div class="language-strip" aria-label="Supported coding languages">
+      <span class="lang-pill">JavaScript</span>
+      <span class="lang-pill">Python</span>
+      <span class="lang-pill">HTML5</span>
+      <span class="lang-pill">CSS3</span>
+      <span class="lang-pill">TypeScript</span>
+      <span class="lang-pill">Bash</span>
+      <span class="lang-pill">SQL</span>
+      <span class="lang-pill">C</span>
+      <span class="lang-pill">PowerShell</span>
+    </div>
   </header>
 
   <main>
@@ -234,9 +285,21 @@
           <input
             id="project-search"
             type="search"
-            placeholder="Search projects..."
+            placeholder="Search projects or languages..."
             aria-label="Search projects"
           />
+          <select id="language-filter" aria-label="Filter by coding language">
+            <option value="All">All Languages</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="Python">Python</option>
+            <option value="HTML5">HTML5</option>
+            <option value="CSS3">CSS3</option>
+            <option value="TypeScript">TypeScript</option>
+            <option value="Bash">Bash</option>
+            <option value="SQL">SQL</option>
+            <option value="C">C</option>
+            <option value="PowerShell">PowerShell</option>
+          </select>
           <select id="category-filter" aria-label="Filter by category">
             <option value="All">All Categories</option>
             <option value="Cybersecurity">Cybersecurity</option>
@@ -267,104 +330,146 @@
   </footer>
 
   <script>
+    const createEmptySlot = () => ({
+      filled: false,
+      title: "",
+      category: "",
+      status: "",
+      summary: "",
+      languages: [],
+      stack: [],
+      url: "",
+      repoUrl: ""
+    });
+
     const PROJECTS = [
       {
+        filled: true,
         title: "Tech Teacher & Scam Guard",
         category: "AI & Data",
         status: "Completed",
-        summary: "Single-file browser assistant with plain-language tech walkthroughs, local message risk checks, and browser-scoped watch and leak checks after manual searches.",
+        summary:
+          "Single-file browser assistant with plain-language tech walkthroughs, local message risk checks, and browser-scoped watch and leak checks after manual searches.",
+        languages: ["HTML5", "CSS3", "JavaScript"],
         stack: ["HTML5", "CSS3", "Vanilla JS", "Browser Watch"],
         url: "./safe-tech-guide/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io/tree/main/safe-tech-guide"
+        repoUrl:
+          "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io/tree/main/safe-tech-guide"
       },
       {
+        filled: true,
         title: "Password & Passphrase Security Analyzer",
         category: "Cybersecurity",
         status: "Live Tool",
-        summary: "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and memorable passphrase generator.",
-        stack: ["JavaScript", "HTML5", "CSS3", "Entropy Math"],
+        summary:
+          "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and memorable passphrase generator.",
+        languages: ["JavaScript", "HTML5", "CSS3", "Python"],
+        stack: ["JavaScript", "Python Rules", "Entropy Math"],
         url: "./password-checker/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
       },
       {
+        filled: true,
         title: "NetGuard Port & Service Recon Dashboard",
         category: "Cybersecurity",
         status: "Live Demo",
-        summary: "Interactive network enumeration and firewall hardening simulator modeling service banners, CVE severity triage, and UFW mitigation.",
-        stack: ["JavaScript", "Network Security", "CVE Triage"],
+        summary:
+          "Interactive network enumeration and firewall hardening simulator modeling service banners, CVE severity triage, and UFW mitigation.",
+        languages: ["JavaScript", "Bash", "Python"],
+        stack: ["JavaScript", "Bash / UFW", "CVE Triage"],
         url: "./netguard-recon/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
       },
       {
+        filled: true,
         title: "Phishing Message & Link Triage Analyzer",
         category: "Cybersecurity",
         status: "Live Tool",
-        summary: "Heuristic message and URL analyzer checking urgency cues, IP-based links, risky TLDs, and credential or payment lures.",
-        stack: ["JavaScript", "Heuristic Rules", "URL Forensics"],
+        summary:
+          "Heuristic message and URL analyzer checking urgency cues, IP-based links, risky TLDs, and credential or payment lures.",
+        languages: ["JavaScript", "TypeScript", "HTML5"],
+        stack: ["JavaScript", "TypeScript", "URL Forensics"],
         url: "./phishing-analyzer/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
       },
       {
+        filled: true,
         title: "IOC & Threat Indicator Extractor",
         category: "Cybersecurity",
         status: "Live Tool",
-        summary: "Client-side indicator parser that normalizes defanged text and extracts unique IPv4s, URLs, domains, MD5/SHA hashes, and CVE IDs with JSON export.",
-        stack: ["JavaScript", "Regex Parsing", "Threat Intel"],
+        summary:
+          "Client-side indicator parser that normalizes defanged text and extracts unique IPv4s, URLs, domains, MD5/SHA hashes, and CVE IDs with JSON export.",
+        languages: ["JavaScript", "Python", "SQL"],
+        stack: ["JavaScript", "Python Regex", "SQL Queries"],
         url: "./ioc-extractor/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
       },
       {
+        filled: true,
         title: "Subnet & CIDR Network Architecture Calculator",
         category: "Networking",
         status: "Live Tool",
-        summary: "IPv4 CIDR planner computing network boundaries, firewall wildcard masks, bitwise prefix splits, and multi-subnet segmentation plans with JSON export.",
-        stack: ["JavaScript", "IPv4 / CIDR", "Network Architecture"],
+        summary:
+          "IPv4 CIDR planner computing network boundaries, firewall wildcard masks, bitwise prefix splits, and multi-subnet segmentation plans with JSON export.",
+        languages: ["JavaScript", "C", "PowerShell"],
+        stack: ["JavaScript", "C Bitwise", "PowerShell"],
         url: "./subnet-architect/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
       },
       {
+        filled: true,
         title: "Packet Header & TCP/UDP Flow Inspector",
         category: "Networking",
         status: "Live Tool",
-        summary: "Interactive TCP/UDP header and flow analyzer with live checksum calculation, TCP flag toggles, hex byte inspection, and triage checklist.",
-        stack: ["JavaScript", "TCP/UDP", "Hex & Checksum"],
+        summary:
+          "Interactive TCP/UDP header and flow analyzer with live checksum calculation, TCP flag toggles, hex byte inspection, and triage checklist.",
+        languages: ["JavaScript", "C", "HTML5", "CSS3"],
+        stack: ["JavaScript", "C / TCP-UDP", "Hex & Checksum"],
         url: "./packet-inspector/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
       },
       {
+        filled: true,
         title: "Auth & Firewall Log Triage Lab (v0.1 Starter)",
         category: "Cybersecurity",
         status: "In Progress",
-        summary: "Starter log parser counting failed logins, firewall blocks, and accepted sessions; planned expansion adds IP frequency alerts and exports.",
-        stack: ["JavaScript", "Log Parsing", "SOC Triage"],
+        summary:
+          "Starter log parser counting failed logins, firewall blocks, and accepted sessions; planned expansion adds IP frequency alerts and exports.",
+        languages: ["JavaScript", "Python", "Bash", "SQL"],
+        stack: ["JavaScript", "Python", "Bash", "SQL"],
         url: "./log-triage-lab/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
       },
       {
+        filled: true,
         title: "Prompt Injection Defense Sandbox (v0.1 Starter)",
         category: "AI & Data",
         status: "In Progress",
-        summary: "Starter guardrail tester flagging instruction overrides, system prompt extraction lures, and secret requests; planned expansion adds custom rules.",
-        stack: ["JavaScript", "AI Safety", "Guardrail Rules"],
+        summary:
+          "Starter guardrail tester flagging instruction overrides, system prompt extraction lures, and secret requests; planned expansion adds custom rules.",
+        languages: ["JavaScript", "Python", "TypeScript"],
+        stack: ["JavaScript", "Python", "TypeScript", "AI Safety"],
         url: "./prompt-guard-sandbox/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-      }
+      },
+      // 31 empty reserved slots (total array length = 40)
+      ...Array.from({ length: 31 }, createEmptySlot)
     ];
 
     const PORTFOLIO_CONFIG = {
       countSelector: "#project-count",
       gridSelector: "#projects-grid",
       searchSelector: "#project-search",
+      languageSelector: "#language-filter",
       categorySelector: "#category-filter",
       statusSelector: "#status-filter",
       resetSelector: "#reset-filters",
-      // Set to 40 if you want the total to show 40 while adding items, or null to use PROJECTS.length
-      totalOverride: null,
       emptyMessage: "<p>No projects match the current filter.</p>"
     };
 
     const viewState = {
       search: "",
+      language: "all",
       category: "all",
       status: "all"
     };
@@ -378,12 +483,30 @@
         .replace(/'/g, "&#39;");
     }
 
-    function isProjectVisible(project) {
-      if (!project || project.hidden === true) return false;
+    function isFilledProject(project) {
+      if (!project || project.filled === false || project.hidden === true) {
+        return false;
+      }
+      const hasTitle = Boolean(String(project.title || "").trim());
+      const hasSummary = Boolean(String(project.summary || "").trim());
+      return hasTitle || hasSummary;
+    }
 
+    function getProjectLanguages(project) {
+      const fromLanguages = Array.isArray(project.languages) ? project.languages : [];
+      const fromStack = Array.isArray(project.stack) ? project.stack : [];
+      return [...fromLanguages, ...fromStack].map((item) => String(item).toLowerCase());
+    }
+
+    function matchesActiveFilters(project) {
       const term = viewState.search.trim().toLowerCase();
       const projectCategory = String(project.category || "").toLowerCase();
       const projectStatus = String(project.status || "").toLowerCase();
+      const projectLangs = getProjectLanguages(project);
+
+      const matchesLanguage =
+        viewState.language === "all" ||
+        projectLangs.some((lang) => lang === viewState.language || lang.includes(viewState.language));
 
       const matchesCategory =
         viewState.category === "all" || projectCategory === viewState.category;
@@ -396,14 +519,15 @@
         project.summary,
         project.category,
         project.status,
-        Array.isArray(project.stack) ? project.stack.join(" ") : ""
+        ...(Array.isArray(project.languages) ? project.languages : []),
+        ...(Array.isArray(project.stack) ? project.stack : [])
       ]
         .join(" ")
         .toLowerCase();
 
       const matchesSearch = !term || haystack.includes(term);
 
-      return matchesCategory && matchesStatus && matchesSearch;
+      return matchesLanguage && matchesCategory && matchesStatus && matchesSearch;
     }
 
     function formatProjectCard(project) {
@@ -414,11 +538,15 @@
       const url = escapeText(project.url || "");
       const repoUrl = escapeText(project.repoUrl || "");
 
-      const stackMarkup = Array.isArray(project.stack)
+      const tagsSource = Array.isArray(project.stack) && project.stack.length > 0
         ? project.stack
-            .map((item) => `<span class="project-tag">${escapeText(item)}</span>`)
-            .join("")
-        : "";
+        : Array.isArray(project.languages)
+          ? project.languages
+          : [];
+
+      const stackMarkup = tagsSource
+        .map((item) => `<span class="project-tag">${escapeText(item)}</span>`)
+        .join("");
 
       const actionsMarkup = [
         url ? `<a class="project-link" href="${url}">Open</a>` : "",
@@ -443,31 +571,28 @@
       `;
     }
 
-    function renderCounter(visibleCount, totalCount) {
+    function renderCounter(visibleCount, addedTotalCount) {
       const countEl = document.querySelector(PORTFOLIO_CONFIG.countSelector);
       if (!countEl) return;
 
       const safeVisible = Math.max(0, Number(visibleCount) || 0);
-      const safeTotal = Math.max(0, Number(totalCount) || 0);
+      const safeTotal = Math.max(0, Number(addedTotalCount) || 0);
       const noun = safeTotal === 1 ? "project" : "projects";
 
       countEl.textContent = `Showing ${safeVisible} of ${safeTotal} ${noun}`;
     }
 
     function renderPortfolio() {
-      const allProjects = Array.isArray(window.PROJECTS)
+      const list = Array.isArray(window.PROJECTS)
         ? window.PROJECTS
         : typeof PROJECTS !== "undefined" && Array.isArray(PROJECTS)
           ? PROJECTS
           : [];
 
-      const visibleProjects = allProjects.filter(isProjectVisible);
-      const totalProjects =
-        typeof PORTFOLIO_CONFIG.totalOverride === "number"
-          ? PORTFOLIO_CONFIG.totalOverride
-          : allProjects.length;
+      const addedProjects = list.filter(isFilledProject);
+      const visibleProjects = addedProjects.filter(matchesActiveFilters);
 
-      renderCounter(visibleProjects.length, totalProjects);
+      renderCounter(visibleProjects.length, addedProjects.length);
 
       const gridEl = document.querySelector(PORTFOLIO_CONFIG.gridSelector);
       if (!gridEl) return;
@@ -480,6 +605,7 @@
 
     function setupListeners() {
       const searchEl = document.querySelector(PORTFOLIO_CONFIG.searchSelector);
+      const languageEl = document.querySelector(PORTFOLIO_CONFIG.languageSelector);
       const categoryEl = document.querySelector(PORTFOLIO_CONFIG.categorySelector);
       const statusEl = document.querySelector(PORTFOLIO_CONFIG.statusSelector);
       const resetEl = document.querySelector(PORTFOLIO_CONFIG.resetSelector);
@@ -487,6 +613,14 @@
       if (searchEl) {
         searchEl.addEventListener("input", (event) => {
           viewState.search = event.target.value || "";
+          renderPortfolio();
+        });
+      }
+
+      if (languageEl) {
+        languageEl.addEventListener("change", (event) => {
+          const val = String(event.target.value || "all").toLowerCase();
+          viewState.language = val === "all" ? "all" : val;
           renderPortfolio();
         });
       }
@@ -510,9 +644,11 @@
       if (resetEl) {
         resetEl.addEventListener("click", () => {
           viewState.search = "";
+          viewState.language = "all";
           viewState.category = "all";
           viewState.status = "all";
           if (searchEl) searchEl.value = "";
+          if (languageEl) languageEl.value = "All";
           if (categoryEl) categoryEl.value = "All";
           if (statusEl) statusEl.value = "All";
           renderPortfolio();
