@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChaoticPunk920 — Portfolio</title>
+  <title>Aestas Chaosia's Portfolio</title>
   <style>
     :root {
       --bg: #0f0a1a;
@@ -272,19 +272,16 @@
         title: "Tech Teacher & Scam Guard",
         category: "AI & Data",
         status: "Completed",
-        summary:
-          "Single-file browser assistant with plain-language tech walkthroughs, local message risk checks, and browser-scoped watch and leak checks after manual searches.",
+        summary: "Single-file browser assistant with plain-language tech walkthroughs, local message risk checks, and browser-scoped watch and leak checks after manual searches.",
         stack: ["HTML5", "CSS3", "Vanilla JS", "Browser Watch"],
         url: "./safe-tech-guide/index.html",
-        repoUrl:
-          "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io/tree/main/safe-tech-guide"
+        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io/tree/main/safe-tech-guide"
       },
       {
         title: "Password & Passphrase Security Analyzer",
         category: "Cybersecurity",
         status: "Live Tool",
-        summary:
-          "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and memorable passphrase generator.",
+        summary: "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and memorable passphrase generator.",
         stack: ["JavaScript", "HTML5", "CSS3", "Entropy Math"],
         url: "./password-checker/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
@@ -293,8 +290,7 @@
         title: "NetGuard Port & Service Recon Dashboard",
         category: "Cybersecurity",
         status: "Live Demo",
-        summary:
-          "Interactive network enumeration and firewall hardening simulator modeling service banners, CVE severity triage, and UFW mitigation.",
+        summary: "Interactive network enumeration and firewall hardening simulator modeling service banners, CVE severity triage, and UFW mitigation.",
         stack: ["JavaScript", "Network Security", "CVE Triage"],
         url: "./netguard-recon/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
@@ -303,8 +299,7 @@
         title: "Phishing Message & Link Triage Analyzer",
         category: "Cybersecurity",
         status: "Live Tool",
-        summary:
-          "Heuristic message and URL analyzer checking urgency cues, IP-based links, risky TLDs, and credential or payment lures.",
+        summary: "Heuristic message and URL analyzer checking urgency cues, IP-based links, risky TLDs, and credential or payment lures.",
         stack: ["JavaScript", "Heuristic Rules", "URL Forensics"],
         url: "./phishing-analyzer/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
@@ -313,8 +308,7 @@
         title: "IOC & Threat Indicator Extractor",
         category: "Cybersecurity",
         status: "Live Tool",
-        summary:
-          "Client-side indicator parser that normalizes defanged text and extracts unique IPv4s, URLs, domains, MD5/SHA hashes, and CVE IDs with JSON export.",
+        summary: "Client-side indicator parser that normalizes defanged text and extracts unique IPv4s, URLs, domains, MD5/SHA hashes, and CVE IDs with JSON export.",
         stack: ["JavaScript", "Regex Parsing", "Threat Intel"],
         url: "./ioc-extractor/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
@@ -323,8 +317,7 @@
         title: "Subnet & CIDR Network Architecture Calculator",
         category: "Networking",
         status: "Live Tool",
-        summary:
-          "IPv4 CIDR planner computing network boundaries, firewall wildcard masks, bitwise prefix splits, and multi-subnet segmentation plans with JSON export.",
+        summary: "IPv4 CIDR planner computing network boundaries, firewall wildcard masks, bitwise prefix splits, and multi-subnet segmentation plans with JSON export.",
         stack: ["JavaScript", "IPv4 / CIDR", "Network Architecture"],
         url: "./subnet-architect/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
@@ -333,8 +326,7 @@
         title: "Packet Header & TCP/UDP Flow Inspector",
         category: "Networking",
         status: "Live Tool",
-        summary:
-          "Interactive TCP/UDP header and flow analyzer with live checksum calculation, TCP flag toggles, hex byte inspection, and triage checklist.",
+        summary: "Interactive TCP/UDP header and flow analyzer with live checksum calculation, TCP flag toggles, hex byte inspection, and triage checklist.",
         stack: ["JavaScript", "TCP/UDP", "Hex & Checksum"],
         url: "./packet-inspector/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
@@ -343,8 +335,7 @@
         title: "Auth & Firewall Log Triage Lab (v0.1 Starter)",
         category: "Cybersecurity",
         status: "In Progress",
-        summary:
-          "Starter log parser counting failed logins, firewall blocks, and accepted sessions; planned expansion adds IP frequency alerts and exports.",
+        summary: "Starter log parser counting failed logins, firewall blocks, and accepted sessions; planned expansion adds IP frequency alerts and exports.",
         stack: ["JavaScript", "Log Parsing", "SOC Triage"],
         url: "./log-triage-lab/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
@@ -353,8 +344,7 @@
         title: "Prompt Injection Defense Sandbox (v0.1 Starter)",
         category: "AI & Data",
         status: "In Progress",
-        summary:
-          "Starter guardrail tester flagging instruction overrides, system prompt extraction lures, and secret requests; planned expansion adds custom rules.",
+        summary: "Starter guardrail tester flagging instruction overrides, system prompt extraction lures, and secret requests; planned expansion adds custom rules.",
         stack: ["JavaScript", "AI Safety", "Guardrail Rules"],
         url: "./prompt-guard-sandbox/index.html",
         repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
@@ -368,6 +358,8 @@
       categorySelector: "#category-filter",
       statusSelector: "#status-filter",
       resetSelector: "#reset-filters",
+      // Set to 40 if you want the total to show 40 while adding items, or null to use PROJECTS.length
+      totalOverride: null,
       emptyMessage: "<p>No projects match the current filter.</p>"
     };
 
@@ -386,8 +378,8 @@
         .replace(/'/g, "&#39;");
     }
 
-    function matchesProject(project) {
-      if (project.hidden === true) return false;
+    function isProjectVisible(project) {
+      if (!project || project.hidden === true) return false;
 
       const term = viewState.search.trim().toLowerCase();
       const projectCategory = String(project.category || "").toLowerCase();
@@ -451,16 +443,31 @@
       `;
     }
 
-    function renderCounter(visible, total) {
+    function renderCounter(visibleCount, totalCount) {
       const countEl = document.querySelector(PORTFOLIO_CONFIG.countSelector);
       if (!countEl) return;
-      const label = total === 1 ? "project" : "projects";
-      countEl.textContent = `Showing ${visible} of ${total} ${label}`;
+
+      const safeVisible = Math.max(0, Number(visibleCount) || 0);
+      const safeTotal = Math.max(0, Number(totalCount) || 0);
+      const noun = safeTotal === 1 ? "project" : "projects";
+
+      countEl.textContent = `Showing ${safeVisible} of ${safeTotal} ${noun}`;
     }
 
     function renderPortfolio() {
-      const visibleProjects = PROJECTS.filter(matchesProject);
-      renderCounter(visibleProjects.length, PROJECTS.length);
+      const allProjects = Array.isArray(window.PROJECTS)
+        ? window.PROJECTS
+        : typeof PROJECTS !== "undefined" && Array.isArray(PROJECTS)
+          ? PROJECTS
+          : [];
+
+      const visibleProjects = allProjects.filter(isProjectVisible);
+      const totalProjects =
+        typeof PORTFOLIO_CONFIG.totalOverride === "number"
+          ? PORTFOLIO_CONFIG.totalOverride
+          : allProjects.length;
+
+      renderCounter(visibleProjects.length, totalProjects);
 
       const gridEl = document.querySelector(PORTFOLIO_CONFIG.gridSelector);
       if (!gridEl) return;
