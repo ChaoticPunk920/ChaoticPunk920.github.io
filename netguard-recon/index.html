@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetGuard // Cyber Recon &amp; Port Audit Tool</title>
+  <style>
+    :root {
+      --bg-primary: #0b0f17;
+      --bg-panel: #121826;
+      --bg-card: #1a2234;
+      --border: #2a354d;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.18);
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --safe: #22c55e;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --font-sans: system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 24px;
+      gap: 16px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand span.badge {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input, button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    input {
+      font-family: var(--font-mono);
+      width: 170px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #06101c;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    button.primary:hover { opacity: 0.9; }
+    button.secondary { cursor: pointer; }
+    button.secondary:hover { border-color: var(--accent); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .kpi-card .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .kpi-card .value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin-top: 6px;
+    }
+
+    .kpi-card .sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .panel-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .terminal {
+      background: #070a10;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-line { color: #cbd5e1; }
+    .log-info { color: var(--accent); }
+    .log-warn { color: var(--high); }
+    .log-crit { color: var(--crit); font-weight: 600; }
+    .log-ok   { color: var(--safe); }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .sev-critical { background: rgba(239, 68, 68, 0.16); color: var(--crit); border: 1px solid var(--crit); }
+    .sev-high     { background: rgba(249, 115, 22, 0.16); color: var(--high); border: 1px solid var(--high); }
+    .sev-medium   { background: rgba(234, 179, 8, 0.16);  color: var(--med);  border: 1px solid var(--med); }
+    .sev-low      { background: rgba(34, 197, 94, 0.16);  color: var(--safe); border: 1px solid var(--safe); }
+
+    .state-open     { color: var(--high); font-family: var(--font-mono); font-weight: 700; }
+    .state-filtered { color: var(--safe); font-family: var(--font-mono); font-weight: 700; }
+
+    .fw-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      border-radius: 5px;
+      background: var(--bg-card);
+    }
+    .fw-btn:hover { border-color: var(--accent); }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-card);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>NetGuard Recon <span class="badge">PORT &amp; SERVICE AUDIT</span></h1>
+        <p>Interactive service enumeration, CVE risk triage, and firewall hardening simulator</p>
+      </div>
+      <div class="controls">
+        <select id="profileSelect" aria-label="Target Profile">
+          <option value="linux_web">Linux Web/App Node (192.168.1.10)</option>
+          <option value="smb_nas">Internal File/SMB Host (10.0.0.24)</option>
+          <option value="iot_edge">Edge Gateway / IoT (172.16.4.1)</option>
+        </select>
+        <input type="text" id="targetIp" value="192.168.1.10" aria-label="Target IP" />
+        <button class="primary" id="scanBtn">Run Recon Scan</button>
+        <button class="secondary" id="exportBtn">Export JSON</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressBar"></div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="label">Security Posture</div>
+        <div class="value" id="scoreVal">--</div>
+        <div class="sub" id="scoreSub">Awaiting scan</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Exposed Open Ports</div>
+        <div class="value" id="openVal">0</div>
+        <div class="sub">Active listening sockets</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Critical / High Risks</div>
+        <div class="value" id="critVal" style="color: var(--crit);">0</div>
+        <div class="sub">Immediate remediation advised</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Detected OS / Kernel</div>
+        <div class="value" id="osVal" style="font-size: 1.15rem; padding-top: 8px;">Unknown</div>
+        <div class="sub" id="latencyVal">RTT: -- ms</div>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Live Packet &amp; Banner Log</h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono);">SYN / -sV</span>
+        </div>
+        <div class="terminal" id="terminal">
+          <div class="log-line log-info">[READY] Select a host profile and click "Run Recon Scan" to begin enumeration.</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Discovered Services &amp; Firewall Controls</h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Toggle firewall rules to test hardening</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Port</th>
+                <th>Service &amp; Banner</th>
+                <th>Severity</th>
+                <th>State</th>
+                <th>Firewall Action</th>
+              </tr>
+            </thead>
+            <tbody id="portsTableBody">
+              <tr>
+                <td colspan="5" style="color: var(--text-muted); text-align: center; padding: 28px;">
+                  No scan results loaded yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const PROFILES = {
+      linux_web: {
+        ip: "192.168.1.10",
+        os: "Ubuntu 24.04 LTS (Linux 6.8)",
+        rtt: "1.4",
+        ports: [
+          { port: "22/tcp", service: "OpenSSH 9.6p1", severity: "low", state: "OPEN", penalty: 5, note: "Key-based auth recommended; disable root login." },
+          { port: "80/tcp", service: "nginx 1.24.0", severity: "medium", state: "OPEN", penalty: 12, note: "Unencrypted HTTP; enforce 301 redirect to HTTPS." },
+          { port: "443/tcp", service: "nginx 1.24.0 (TLS 1.3)", severity: "low", state: "OPEN", penalty: 0, note: "Modern TLS cipher suite active." },
+          { port: "2375/tcp", service: "Docker Remote API (Unauth)", severity: "critical", state: "OPEN", penalty: 40, note: "Unencrypted Docker socket exposed—allows root container escape!" },
+          { port: "5432/tcp", service: "PostgreSQL 16.2", severity: "high", state: "OPEN", penalty: 22, note: "Database port reachable externally; bind to 127.0.0.1." }
+        ]
+      },
+      smb_nas: {
+        ip: "10.0.0.24",
+        os: "Debian 12 / Samba 4.19",
+        rtt: "0.9",
+        ports: [
+          { port: "22/tcp", service: "OpenSSH 9.2p1", severity: "low", state: "OPEN", penalty: 5, note: "Standard admin SSH access." },
+          { port: "139/tcp", service: "NetBIOS Session Service", severity: "medium", state: "OPEN", penalty: 15, note: "Legacy NetBIOS enumeration surface." },
+          { port: "445/tcp", service: "Samba smbd 4.19.5 (SMBv1 Enabled)", severity: "critical", state: "OPEN", penalty: 38, note: "SMBv1 legacy dialect enabled; vulnerable to relay/ransomware vectors." },
+          { port: "9090/tcp", service: "Cockpit Web Console", severity: "high", state: "OPEN", penalty: 20, note: "Admin management UI exposed on all interfaces." }
+        ]
+      },
+      iot_edge: {
+        ip: "172.16.4.1",
+        os: "Embedded BusyBox Linux 4.19",
+        rtt: "4.8",
+        ports: [
+          { port: "23/tcp", service: "BusyBox telnetd", severity: "critical", state: "OPEN", penalty: 42, note: "Cleartext credentials transmitted over Telnet." },
+          { port: "53/udp", service: "dnsmasq 2.85", severity: "medium", state: "OPEN", penalty: 12, note: "Verify recursion is restricted to LAN." },
+          { port: "8080/tcp", service: "uhttpd Admin Panel", severity: "high", state: "OPEN", penalty: 25, note: "Default credentials risk on unencrypted HTTP." },
+          { port: "1883/tcp", service: "Mosquitto MQTT (No TLS)", severity: "high", state: "OPEN", penalty: 20, note: "IoT telemetry broker allows anonymous topic subscriptions." }
+        ]
+      }
+    };
+
+    let currentFindings = [];
+    let currentMeta = { ip: "", os: "", rtt: "" };
+
+    const profileSelect = document.getElementById("profileSelect");
+    const targetIpInput = document.getElementById("targetIp");
+    const scanBtn = document.getElementById("scanBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const terminal = document.getElementById("terminal");
+    const progressBar = document.getElementById("progressBar");
+    const portsTableBody = document.getElementById("portsTableBody");
+
+    profileSelect.addEventListener("change", () => {
+      targetIpInput.value = PROFILES[profileSelect.value].ip;
+    });
+
+    function appendLog(text, type = "") {
+      const div = document.createElement("div");
+      div.className = `log-line ${type}`;
+      div.textContent = text;
+      terminal.appendChild(div);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function updateMetrics() {
+      const openPorts = currentFindings.filter(p => p.state === "OPEN");
+      const critHigh = openPorts.filter(p => p.severity === "critical" || p.severity === "high");
+      const totalPenalty = openPorts.reduce((sum, p) => sum + p.penalty, 0);
+      const score = Math.max(0, 100 - totalPenalty);
+
+      const scoreEl = document.getElementById("scoreVal");
+      scoreEl.textContent = `${score}/100`;
+      scoreEl.style.color = score >= 80 ? "var(--safe)" : score >= 50 ? "var(--med)" : "var(--crit)";
+
+      document.getElementById("scoreSub").textContent =
+        score >= 80 ? "Hardened baseline" : score >= 50 ? "Moderate exposure" : "High attack surface";
+      document.getElementById("openVal").textContent = openPorts.length;
+      document.getElementById("critVal").textContent = critHigh.length;
+      document.getElementById("osVal").textContent = currentMeta.os;
+      document.getElementById("latencyVal").textContent = `RTT: ${currentMeta.rtt} ms`;
+    }
+
+    function renderTable() {
+      portsTableBody.innerHTML = "";
+      currentFindings.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        const isOpen = item.state === "OPEN";
+        tr.innerHTML = `
+          <td style="font-family: var(--font-mono); font-weight: 600;">${item.port}</td>
+          <td>
+            <div style="font-weight: 600;">${item.service}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">${item.note}</div>
+          </td>
+          <td><span class="pill sev-${item.severity}">${item.severity.toUpperCase()}</span></td>
+          <td class="${isOpen ? "state-open" : "state-filtered"}">${item.state}</td>
+          <td>
+            <button class="fw-btn" data-idx="${idx}">
+              ${isOpen ? "Block (UFW Deny)" : "Allow Port"}
+            </button>
+          </td>
+        `;
+        portsTableBody.appendChild(tr);
+      });
+
+      document.querySelectorAll(".fw-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const i = Number(e.target.dataset.idx);
+          const target = currentFindings[i];
+          target.state = target.state === "OPEN" ? "FILTERED" : "OPEN";
+          appendLog(
+            `[FIREWALL] Rule updated for ${target.port} (${target.service}) -> ${target.state}`,
+            target.state === "FILTERED" ? "log-ok" : "log-warn"
+          );
+          renderTable();
+          updateMetrics();
+        });
+      });
+    }
+
+    async function runScan() {
+      scanBtn.disabled = true;
+      terminal.innerHTML = "";
+      progressBar.style.width = "0%";
+
+      const key = profileSelect.value;
+      const profile = PROFILES[key];
+      const ip = targetIpInput.value.trim() || profile.ip;
+
+      currentMeta = { ip, os: profile.os, rtt: profile.rtt };
+      currentFindings = profile.ports.map(p => ({ ...p }));
+
+      const steps = [
+        { pct: 15, msg: `[INIT] Starting SYN stealth probe against ${ip}...`, cls: "log-info" },
+        { pct: 35, msg: `[ICMP] Host ${ip} is up (${profile.rtt}ms latency).`, cls: "log-ok" },
+        { pct: 60, msg: `[SCAN] Probing top 1,000 TCP/UDP ports & grabbing service banners...`, cls: "" },
+        { pct: 85, msg: `[OS-FP] TCP/IP stack fingerprint matches: ${profile.os}`, cls: "log-info" },
+        { pct: 100, msg: `[DONE] Enumeration complete. ${currentFindings.length} services analyzed.`, cls: "log-ok" }
+      ];
+
+      for (const step of steps) {
+        await new Promise(r => setTimeout(r, 320));
+        progressBar.style.width = `${step.pct}%`;
+        appendLog(step.msg, step.cls);
+      }
+
+      currentFindings.forEach(p => {
+        if (p.severity === "critical") {
+          appendLog(`[ALERT] ${p.port} (${p.service}) -> ${p.note}`, "log-crit");
+        }
+      });
+
+      renderTable();
+      updateMetrics();
+      scanBtn.disabled = false;
+    }
+
+    scanBtn.addEventListener("click", runScan);
+
+    exportBtn.addEventListener("click", () => {
+      if (!currentFindings.length) {
+        appendLog("[WARN] Run a scan before exporting a report.", "log-warn");
+        return;
+      }
+      const report = {
+        timestamp: new Date().toISOString(),
+        target: currentMeta.ip,
+        osFingerprint: currentMeta.os,
+        findings: currentFindings
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `recon-audit-${currentMeta.ip}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      appendLog(`[EXPORT] Saved recon-audit-${currentMeta.ip}.json`, "log-ok");
+    });
+  </script>
+</body>
+</html>
