@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password & Passphrase Checker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --weak: #ef4444;
+      --fair: #f59e0b;
+      --good: #3b82f6;
+      --strong: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      display: grid;
+      gap: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 { font-size: 1.5rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="password"] {
+      flex: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 14px;
+      font-size: 1.05rem;
+      font-family: var(--mono);
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover { border-color: var(--accent); }
+
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+    }
+
+    button.primary:hover { opacity: 0.92; }
+
+    .meter-box { display: grid; gap: 8px; }
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.95rem;
+    }
+    .strength-label { font-weight: 700; font-size: 1.05rem; }
+
+    .bar-track {
+      height: 12px;
+      background: var(--card);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .stats { grid-template-columns: 1fr; }
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .stat .v { font-size: 1.15rem; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+
+    .checks {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .check-item { display: flex; gap: 8px; align-items: center; }
+    .ok { color: var(--strong); }
+    .warn { color: var(--fair); }
+    .bad { color: var(--weak); }
+
+    .generator {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .gen-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .gen-controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div>
+      <h1>Password Strength &amp; Passphrase Generator</h1>
+      <p class="subtitle">Type any password to test its strength and estimated crack time—nothing leaves your browser.</p>
+    </div>
+
+    <div class="input-group">
+      <input type="password" id="pwInput" placeholder="Enter a password to test..." autocomplete="off" />
+      <button type="button" id="toggleVisBtn">Show</button>
+      <button type="button" id="copyBtn">Copy</button>
+    </div>
+
+    <div class="meter-box">
+      <div class="meter-header">
+        <span>Strength Rating</span>
+        <span class="strength-label" id="strengthLabel">Empty</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+    </div>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="k">Length</div>
+        <div class="v" id="lenStat">0 chars</div>
+      </div>
+      <div class="stat">
+        <div class="k">Estimated Entropy</div>
+        <div class="v" id="entropyStat">0 bits</div>
+      </div>
+      <div class="stat">
+        <div class="k">Offline Crack Time</div>
+        <div class="v" id="crackStat">Instant</div>
+      </div>
+    </section>
+
+    <section class="checks" id="feedbackList">
+      <div class="check-item"><span class="warn">•</span> Start typing or generate a passphrase below to inspect security checks.</div>
+    </section>
+
+    <section class="generator">
+      <h2>Need a Stronger One? Generate a Passphrase</h2>
+      <div class="gen-controls">
+        <label>
+          Words:
+          <select id="wordCount">
+            <option value="3">3 words</option>
+            <option value="4" selected>4 words</option>
+            <option value="5">5 words</option>
+          </select>
+        </label>
+        <label>
+          Separator:
+          <select id="sepSelect">
+            <option value="-" selected>Dash (-)</option>
+            <option value=".">Dot (.)</option>
+            <option value="_">Underscore (_)</option>
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" id="addNum" checked /> Add number
+        </label>
+        <label>
+          <input type="checkbox" id="addSym" checked /> Add symbol (!)
+        </label>
+        <button type="button" class="primary" id="genBtn">Generate Passphrase</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const WORDS = [
+      "anchor", "apricot", "breeze", "canyon", "cedar", "cobalt", "comet", "compass",
+      "copper", "coral", "cricket", "cypress", "delta", "ember", "falcon", "fjord",
+      "forest", "glacier", "harbor", "horizon", "lantern", "marble", "meadow", "meteor",
+      "monsoon", "nebula", "orchard", "pebble", "pioneer", "quartz", "raven", "river",
+      "saffron", "sequoia", "shelter", "signal", "summit", "thunder", "timber", "velvet",
+      "voyager", "whisper", "willow", "zenith"
+    ];
+
+    const COMMON_PASSWORDS = [
+      "password", "123456", "12345678", "qwerty", "abc123", "letmein",
+      "admin", "welcome", "monkey", "dragon", "football", "iloveyou"
+    ];
+
+    const pwInput = document.getElementById("pwInput");
+    const toggleVisBtn = document.getElementById("toggleVisBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const strengthLabel = document.getElementById("strengthLabel");
+    const barFill = document.getElementById("barFill");
+    const lenStat = document.getElementById("lenStat");
+    const entropyStat = document.getElementById("entropyStat");
+    const crackStat = document.getElementById("crackStat");
+    const feedbackList = document.getElementById("feedbackList");
+    const genBtn = document.getElementById("genBtn");
+
+    function formatDuration(seconds) {
+      if (seconds < 1) return "Less than 1 sec";
+      if (seconds < 60) return `${Math.round(seconds)} seconds`;
+      const minutes = seconds / 60;
+      if (minutes < 60) return `${Math.round(minutes)} minutes`;
+      const hours = minutes / 60;
+      if (hours < 24) return `${Math.round(hours)} hours`;
+      const days = hours / 24;
+      if (days < 365) return `${Math.round(days)} days`;
+      const years = days / 365.25;
+      if (years < 1e6) return `${Math.round(years).toLocaleString()} years`;
+      if (years < 1e9) return `${(years / 1e6).toFixed(1)}M years`;
+      return `${(years / 1e9).toFixed(1)}B+ years`;
+    }
+
+    function hasSequence(str, len = 4) {
+      const lower = str.toLowerCase();
+      for (let i = 0; i <= lower.length - len; i++) {
+        let asc = true;
+        let desc = true;
+        for (let j = 1; j < len; j++) {
+          const diff = lower.charCodeAt(i + j) - lower.charCodeAt(i + j - 1);
+          if (diff !== 1) asc = false;
+          if (diff !== -1) desc = false;
+        }
+        if (asc || desc) return true;
+      }
+      return false;
+    }
+
+    function analyzePassword(pw) {
+      lenStat.textContent = `${pw.length} char${pw.length === 1 ? "" : "s"}`;
+
+      if (!pw) {
+        strengthLabel.textContent = "Empty";
+        strengthLabel.style.color = "var(--muted)";
+        barFill.style.width = "0%";
+        entropyStat.textContent = "0 bits";
+        crackStat.textContent = "Instant";
+        feedbackList.innerHTML = `<div class="check-item"><span class="warn">•</span> Type a password above or click <strong>Generate Passphrase</strong>.</div>`;
+        return;
+      }
+
+      const hasLower = /[a-z]/.test(pw);
+      const hasUpper = /[A-Z]/.test(pw);
+      const hasDigit = /\d/.test(pw);
+      const hasSymbol = /[^a-zA-Z0-9]/.test(pw);
+
+      let pool = 0;
+      if (hasLower) pool += 26;
+      if (hasUpper) pool += 26;
+      if (hasDigit) pool += 10;
+      if (hasSymbol) pool += 32;
+
+      const entropy = pool > 0 ? pw.length * Math.log2(pool) : 0;
+      const guesses = Math.pow(2, entropy);
+      const secondsToCrack = guesses / 1e10;
+
+      const isCommon = COMMON_PASSWORDS.some(w => pw.toLowerCase().includes(w));
+      const seqFound = hasSequence(pw, 4);
+      const repeatFound = /(.)\1{2,}/.test(pw);
+
+      let score = Math.min(100, Math.round((entropy / 80) * 100));
+      if (pw.length < 8) score = Math.min(score, 25);
+      if (isCommon) score = Math.min(score, 15);
+      if (seqFound || repeatFound) score = Math.max(10, score - 15);
+
+      let label = "Weak";
+      let color = "var(--weak)";
+      if (score >= 80) { label = "Vault-Grade"; color = "var(--strong)"; }
+      else if (score >= 55) { label = "Strong"; color = "var(--good)"; }
+      else if (score >= 30) { label = "Fair"; color = "var(--fair)"; }
+
+      strengthLabel.textContent = label;
+      strengthLabel.style.color = color;
+      barFill.style.width = `${score}%`;
+      barFill.style.backgroundColor = color;
+      entropyStat.textContent = `${Math.round(entropy)} bits`;
+      crackStat.textContent = formatDuration(secondsToCrack);
+
+      const notes = [];
+      notes.push(
+        pw.length >= 12
+          ? `<div class="check-item"><span class="ok">✓</span> Good length (${pw.length} characters).</div>`
+          : `<div class="check-item"><span class="warn">!</span> Aim for at least 12 characters for stronger protection.</div>`
+      );
+
+      const varietyCount = [hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
+      notes.push(
+        varietyCount >= 3
+          ? `<div class="check-item"><span class="ok">✓</span> Nice mix of character types (${varietyCount}/4 categories).</div>`
+          : `<div class="check-item"><span class="warn">!</span> Mix uppercase, lowercase, numbers, or symbols to expand the character pool.</div>`
+      );
+
+      if (isCommon) {
+        notes.push(`<div class="check-item"><span class="bad">✕</span> Contains a very common password or cliché word.</div>`);
+      }
+      if (seqFound) {
+        notes.push(`<div class="check-item"><span class="bad">✕</span> Detected sequential characters (like "abcd" or "1234").</div>`);
+      }
+      if (repeatFound) {
+        notes.push(`<div class="check-item"><span class="warn">!</span> Contains 3 or more identical characters in a row.</div>`);
+      }
+
+      feedbackList.innerHTML = notes.join("");
+    }
+
+    function generatePassphrase() {
+      const count = Number(document.getElementById("wordCount").value);
+      const sep = document.getElementById("sepSelect").value;
+      const includeNum = document.getElementById("addNum").checked;
+      const includeSym = document.getElementById("addSym").checked;
+
+      const picked = [];
+      for (let i = 0; i < count; i++) {
+        const idx = Math.floor(Math.random() * WORDS.length);
+        picked.push(WORDS[idx]);
+      }
+
+      let result = picked.join(sep);
+      if (includeNum) {
+        const num = Math.floor(10 + Math.random() * 89);
+        result += `${sep}${num}`;
+      }
+      if (includeSym) {
+        result += "!";
+      }
+
+      pwInput.type = "text";
+      toggleVisBtn.textContent = "Hide";
+      pwInput.value = result;
+      analyzePassword(result);
+    }
+
+    pwInput.addEventListener("input", (e) => analyzePassword(e.target.value));
+
+    toggleVisBtn.addEventListener("click", () => {
+      const hidden = pwInput.type === "password";
+      pwInput.type = hidden ? "text" : "password";
+      toggleVisBtn.textContent = hidden ? "Hide" : "Show";
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!pwInput.value) return;
+      await navigator.clipboard.writeText(pwInput.value);
+      const old = copyBtn.textContent;
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = old; }, 1200);
+    });
+
+    genBtn.addEventListener("click", generatePassphrase);
+
+    generatePassphrase();
+  </script>
+</body>
+</html>
