@@ -15,6 +15,7 @@
       --muted: #b8aed0;
       --accent: #7c3aed;
       --accent-hover: #6d28d9;
+      --accent-secondary: #991b1b;
       --badge-bg: rgba(139, 92, 246, 0.22);
       --badge-border: rgba(167, 139, 250, 0.4);
       --lang-bg: rgba(56, 189, 248, 0.14);
@@ -81,10 +82,56 @@
       color: #e0f2fe;
     }
 
-    .projects-section {
+    .section-container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 3.25rem 1.25rem 4.75rem;
+      padding: 3.25rem 1.25rem;
+    }
+
+    .featured-section {
+      background: rgba(153, 27, 27, 0.08);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      border-radius: 1rem;
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .featured-badge {
+      display: inline-block;
+      background: var(--accent-secondary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .featured-title {
+      font-size: 1.75rem;
+      margin: 0 0 0.5rem;
+      color: #fca5a5;
+    }
+
+    .about-section, .skills-section {
+      margin-bottom: 3rem;
+    }
+
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .skill-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.9rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
     }
 
     .projects-toolbar {
@@ -94,11 +141,6 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 1.15rem;
-    }
-
-    .projects-toolbar h2 {
-      margin: 0;
-      font-size: 1.45rem;
     }
 
     .projects-filters {
@@ -117,10 +159,6 @@
       background: #1a122b;
       color: var(--text);
       font-size: 0.95rem;
-    }
-
-    .projects-filters input::placeholder {
-      color: var(--muted);
     }
 
     .projects-filters button {
@@ -151,25 +189,12 @@
       border-radius: 0.85rem;
       border: 1px solid var(--border);
       background: var(--surface);
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .project-item:hover {
-      border-color: rgba(167, 139, 250, 0.45);
-      transform: translateY(-2px);
     }
 
     .project-meta {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
       font-size: 0.8rem;
-    }
-
-    .project-category {
-      font-weight: 600;
-      color: var(--muted);
     }
 
     .project-status {
@@ -188,7 +213,6 @@
     .project-summary {
       margin: 0;
       font-size: 0.93rem;
-      line-height: 1.5;
       color: var(--muted);
       flex-grow: 1;
     }
@@ -208,62 +232,76 @@
 
     .project-actions {
       display: flex;
-      gap: 0.65rem;
+      gap: 0.55rem;
       margin-top: 0.25rem;
     }
 
-    .project-link,
-    .project-repo {
+    .project-btn {
       display: inline-block;
-      padding: 0.45rem 0.9rem;
-      border-radius: 0.45rem;
       text-decoration: none;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
     }
 
-    .project-link {
+    .project-btn.primary {
       background: var(--accent);
-      color: #ffffff;
+      border-color: transparent;
+      color: #fff;
     }
 
-    .project-link:hover {
+    .project-btn.primary:hover {
       background: var(--accent-hover);
     }
 
-    .project-repo {
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .project-repo:hover {
+    .project-btn:hover {
       background: var(--surface-hover);
     }
 
-    footer {
-      position: relative;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 2.25rem 1.25rem 3rem;
-      color: var(--muted);
-      font-size: 0.9rem;
+    .pagination-controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 3rem;
+      align-items: center;
     }
 
-    footer::before {
-      content: "";
-      position: absolute;
-      left: 1.25rem;
-      right: 1.25rem;
-      top: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--divider), transparent);
+    .pagination-controls button {
+      padding: 0.6rem 1.2rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pagination-controls button:disabled {
+      background: var(--surface);
+      color: var(--muted);
+      border-color: transparent;
+      cursor: not-allowed;
+    }
+
+    footer {
+      border-top: 1px solid var(--divider);
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem;
+      color: var(--muted);
+      font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
+
   <header>
     <h1>Coding, Programming & AI Systems Portfolio</h1>
-    <div class="language-strip" aria-label="Supported coding languages">
+    <div class="language-strip">
       <span class="lang-pill">JavaScript</span>
       <span class="lang-pill">Python</span>
       <span class="lang-pill">HTML5</span>
@@ -273,55 +311,70 @@
       <span class="lang-pill">SQL</span>
       <span class="lang-pill">C</span>
       <span class="lang-pill">PowerShell</span>
+      <span class="lang-pill">Rust</span>
+      <span class="lang-pill">Go</span>
     </div>
   </header>
 
-  <main>
-    <section class="projects-section" aria-labelledby="projects-heading">
+  <main class="section-container">
+
+    <section id="featured-project" class="featured-section" style="display: none;">
+      <span class="featured-badge">Featured Work</span>
+      <h2 class="featured-title" id="feat-title"></h2>
+      <p id="feat-summary" style="color: var(--muted);"></p>
+      <div class="project-stack" id="feat-stack"></div>
+      <div class="project-actions" id="feat-actions" style="margin-top: 1rem;"></div>
+    </section>
+
+    <section class="about-section">
+      <h2>About Me</h2>
+      <p style="color: var(--muted); max-width: 700px;">
+        Focused systems developer and engineer building modular, self-contained tools across cybersecurity, AI, and networking. Dedicated to clean architecture and reliable automation.
+      </p>
+    </section>
+
+    <section class="skills-section">
+      <h2>Core Stack</h2>
+      <div class="skills-grid">
+        <span class="skill-pill">Rust</span>
+        <span class="skill-pill">Go</span>
+        <span class="skill-pill">Python</span>
+        <span class="skill-pill">JavaScript / TypeScript</span>
+        <span class="skill-pill">C / C++</span>
+        <span class="skill-pill">SQL</span>
+        <span class="skill-pill">Bash / PowerShell</span>
+        <span class="skill-pill">Docker</span>
+      </div>
+    </section>
+
+    <section id="projects-section">
       <div class="projects-toolbar">
-        <h2 id="projects-heading">Projects</h2>
+        <h2>Projects</h2>
         <div class="projects-filters">
-          <input
-            id="project-search"
-            type="search"
-            placeholder="Search projects or languages..."
-            aria-label="Search projects"
-          />
-          <select id="language-filter" aria-label="Filter by coding language">
+          <input id="project-search" type="search" placeholder="Search projects..." />
+          <select id="language-filter">
             <option value="All">All Languages</option>
             <option value="JavaScript">JavaScript</option>
             <option value="Python">Python</option>
-            <option value="HTML5">HTML5</option>
-            <option value="CSS3">CSS3</option>
-            <option value="TypeScript">TypeScript</option>
-            <option value="Bash">Bash</option>
-            <option value="SQL">SQL</option>
+            <option value="Rust">Rust</option>
+            <option value="Go">Go</option>
             <option value="C">C</option>
-            <option value="PowerShell">PowerShell</option>
           </select>
-          <select id="category-filter" aria-label="Filter by category">
-            <option value="All">All Categories</option>
-            <option value="Cybersecurity">Cybersecurity</option>
-            <option value="Networking">Networking</option>
-            <option value="AI & Data">AI &amp; Data</option>
-          </select>
-          <select id="status-filter" aria-label="Filter by status">
-            <option value="All">All Statuses</option>
-            <option value="Completed">Completed</option>
-            <option value="Live Tool">Live Tool</option>
-            <option value="Live Demo">Live Demo</option>
-            <option value="In Progress">In Progress</option>
-          </select>
-          <button id="reset-filters" type="button">Reset</button>
+          <button id="reset-filters">Reset</button>
         </div>
       </div>
 
-      <p id="project-count" class="project-count" aria-live="polite">
-        Showing 0 of 0 projects
-      </p>
+      <p id="project-count" class="project-count"></p>
 
       <div id="projects-grid" class="projects-grid"></div>
+
+      <div class="pagination-controls">
+        <button id="prev-page" disabled>Previous</button>
+        <span id="page-indicator">Page 1</span>
+        <button id="next-page">Next</button>
+      </div>
     </section>
+
   </main>
 
   <footer>
@@ -329,336 +382,184 @@
   </footer>
 
   <script>
-    const createEmptySlot = () => ({
-      filled: false,
-      title: "",
-      category: "",
-      status: "",
-      summary: "",
-      languages: [],
-      stack: [],
-      url: "",
-      repoUrl: ""
-    });
+    const ITEMS_PER_PAGE = 6;
+    let currentPage = 1;
+    let filteredProjects = [];
 
     const PROJECTS = [
       {
-        filled: true,
-        title: "Tech Teacher & Scam Guard",
-        category: "AI & Data",
-        status: "Completed",
-        summary:
-          "Single-file browser assistant with plain-language tech walkthroughs, local message risk checks, and browser-scoped watch and leak checks after manual searches.",
-        languages: ["HTML5", "CSS3", "JavaScript"],
-        stack: ["HTML5", "CSS3", "Vanilla JS", "Browser Watch"],
-        url: "./safe-tech-guide/index.html",
-        repoUrl:
-          "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io/tree/main/safe-tech-guide"
-      },
-      {
-        filled: true,
-        title: "Password & Passphrase Security Analyzer",
-        category: "Cybersecurity",
-        status: "Live Tool",
-        summary:
-          "Client-side entropy calculator, brute-force crack-time estimator, weak-pattern detector, and memorable passphrase generator.",
-        languages: ["JavaScript", "HTML5", "CSS3", "Python"],
-        stack: ["JavaScript", "Python Rules", "Entropy Math"],
-        url: "./password-checker/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-      },
-      {
-        filled: true,
+        featured: true,
         title: "NetGuard Port & Service Recon Dashboard",
         category: "Cybersecurity",
         status: "Live Demo",
-        summary:
-          "Interactive network enumeration and firewall hardening simulator modeling service banners, CVE severity triage, and UFW mitigation.",
+        summary: "Interactive network enumeration and firewall hardening simulator modeling service banners and UFW mitigation.",
         languages: ["JavaScript", "Bash", "Python"],
-        stack: ["JavaScript", "Bash / UFW", "CVE Triage"],
         url: "./netguard-recon/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+        repo: "https://github.com/ChaoticPunk920"
       },
       {
-        filled: true,
-        title: "Phishing Message & Link Triage Analyzer",
+        title: "Password Security Analyzer",
         category: "Cybersecurity",
         status: "Live Tool",
-        summary:
-          "Heuristic message and URL analyzer checking urgency cues, IP-based links, risky TLDs, and credential or payment lures.",
-        languages: ["JavaScript", "TypeScript", "HTML5"],
-        stack: ["JavaScript", "TypeScript", "URL Forensics"],
-        url: "./phishing-analyzer/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+        summary: "Client-side entropy calculator and brute-force crack-time estimator.",
+        languages: ["JavaScript", "Python"],
+        url: "./password-checker/index.html",
+        repo: "https://github.com/ChaoticPunk920"
       },
       {
-        filled: true,
-        title: "IOC & Threat Indicator Extractor",
+        title: "IOC Threat Indicator Extractor",
         category: "Cybersecurity",
         status: "Live Tool",
-        summary:
-          "Client-side indicator parser that normalizes defanged text and extracts unique IPv4s, URLs, domains, MD5/SHA hashes, and CVE IDs with JSON export.",
+        summary: "Client-side indicator parser normalizing defanged text to extract IPv4s, URLs, and hashes.",
         languages: ["JavaScript", "Python", "SQL"],
-        stack: ["JavaScript", "Python Regex", "SQL Queries"],
         url: "./ioc-extractor/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+        repo: "https://github.com/ChaoticPunk920"
       },
       {
-        filled: true,
-        title: "Subnet & CIDR Network Architecture Calculator",
+        title: "Subnet Network Architecture Calculator",
         category: "Networking",
         status: "Live Tool",
-        summary:
-          "IPv4 CIDR planner computing network boundaries, firewall wildcard masks, bitwise prefix splits, and multi-subnet segmentation plans with JSON export.",
-        languages: ["JavaScript", "C", "PowerShell"],
-        stack: ["JavaScript", "C Bitwise", "PowerShell"],
+        summary: "IPv4 CIDR planner computing network boundaries and segmentation plans.",
+        languages: ["C", "PowerShell"],
         url: "./subnet-architect/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
+        repo: "https://github.com/ChaoticPunk920"
       },
       {
-        filled: true,
-        title: "Packet Header & TCP/UDP Flow Inspector",
+        title: "Rust Memory Safe Parser",
+        category: "Systems",
+        status: "Completed",
+        summary: "High-performance data parser written in Rust.",
+        languages: ["Rust"],
+        url: "",
+        repo: "https://github.com/ChaoticPunk920"
+      },
+      {
+        title: "Go Concurrent Microservice",
         category: "Networking",
-        status: "Live Tool",
-        summary:
-          "Interactive TCP/UDP header and flow analyzer with live checksum calculation, TCP flag toggles, hex byte inspection, and triage checklist.",
-        languages: ["JavaScript", "C", "HTML5", "CSS3"],
-        stack: ["JavaScript", "C / TCP-UDP", "Hex & Checksum"],
-        url: "./packet-inspector/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-      },
-      {
-        filled: true,
-        title: "Auth & Firewall Log Triage Lab (v0.1 Starter)",
-        category: "Cybersecurity",
-        status: "In Progress",
-        summary:
-          "Starter log parser counting failed logins, firewall blocks, and accepted sessions; planned expansion adds IP frequency alerts and exports.",
-        languages: ["JavaScript", "Python", "Bash", "SQL"],
-        stack: ["JavaScript", "Python", "Bash", "SQL"],
-        url: "./log-triage-lab/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-      },
-      {
-        filled: true,
-        title: "Prompt Injection Defense Sandbox (v0.1 Starter)",
-        category: "AI & Data",
-        status: "In Progress",
-        summary:
-          "Starter guardrail tester flagging instruction overrides, system prompt extraction lures, and secret requests; planned expansion adds custom rules.",
-        languages: ["JavaScript", "Python", "TypeScript"],
-        stack: ["JavaScript", "Python", "TypeScript", "AI Safety"],
-        url: "./prompt-guard-sandbox/index.html",
-        repoUrl: "https://github.com/ChaoticPunk920/ChaoticPunk920.github.io"
-      },
-      // 31 empty reserved slots (total array length = 40)
-      ...Array.from({ length: 31 }, createEmptySlot)
+        status: "Completed",
+        summary: "Lightweight network listener utilizing Go routines.",
+        languages: ["Go"],
+        url: "",
+        repo: "https://github.com/ChaoticPunk920"
+      }
     ];
 
-    const PORTFOLIO_CONFIG = {
-      countSelector: "#project-count",
-      gridSelector: "#projects-grid",
-      searchSelector: "#project-search",
-      languageSelector: "#language-filter",
-      categorySelector: "#category-filter",
-      statusSelector: "#status-filter",
-      resetSelector: "#reset-filters",
-      emptyMessage: "<p>No projects match the current filter.</p>"
-    };
-
-    const viewState = {
-      search: "",
-      language: "all",
-      category: "all",
-      status: "all"
-    };
-
-    function escapeText(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function isFilledProject(project) {
-      if (!project || project.filled === false || project.hidden === true) {
-        return false;
+    function buildActionButtons(project) {
+      const buttons = [];
+      if (project.url) {
+        buttons.push(`<a class="project-btn primary" href="${project.url}">Open</a>`);
       }
-      const hasTitle = Boolean(String(project.title || "").trim());
-      const hasSummary = Boolean(String(project.summary || "").trim());
-      return hasTitle || hasSummary;
+      if (project.repo) {
+        buttons.push(`<a class="project-btn" href="${project.repo}" target="_blank" rel="noopener noreferrer">Source</a>`);
+      }
+      return buttons.join("");
     }
 
-    function getProjectLanguages(project) {
-      const fromLanguages = Array.isArray(project.languages) ? project.languages : [];
-      const fromStack = Array.isArray(project.stack) ? project.stack : [];
-      return [...fromLanguages, ...fromStack].map((item) => String(item).toLowerCase());
+    function init() {
+      setupFeatured();
+      setupListeners();
+      render();
     }
 
-    function matchesActiveFilters(project) {
-      const term = viewState.search.trim().toLowerCase();
-      const projectCategory = String(project.category || "").toLowerCase();
-      const projectStatus = String(project.status || "").toLowerCase();
-      const projectLangs = getProjectLanguages(project);
+    function setupFeatured() {
+      const featProject = PROJECTS.find(p => p.featured);
+      const featSection = document.getElementById("featured-project");
 
-      const matchesLanguage =
-        viewState.language === "all" ||
-        projectLangs.some((lang) => lang === viewState.language || lang.includes(viewState.language));
+      if (featProject) {
+        featSection.style.display = "block";
+        document.getElementById("feat-title").textContent = featProject.title;
+        document.getElementById("feat-summary").textContent = featProject.summary;
 
-      const matchesCategory =
-        viewState.category === "all" || projectCategory === viewState.category;
+        const stackContainer = document.getElementById("feat-stack");
+        stackContainer.innerHTML = featProject.languages
+          .map(lang => `<span class="project-tag">${lang}</span>`)
+          .join("");
 
-      const matchesStatus =
-        viewState.status === "all" || projectStatus === viewState.status;
-
-      const haystack = [
-        project.title,
-        project.summary,
-        project.category,
-        project.status,
-        ...(Array.isArray(project.languages) ? project.languages : []),
-        ...(Array.isArray(project.stack) ? project.stack : [])
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      const matchesSearch = !term || haystack.includes(term);
-
-      return matchesLanguage && matchesCategory && matchesStatus && matchesSearch;
+        document.getElementById("feat-actions").innerHTML = buildActionButtons(featProject);
+      }
     }
 
-    function formatProjectCard(project) {
-      const title = escapeText(project.title);
-      const summary = escapeText(project.summary);
-      const category = escapeText(project.category || "General");
-      const status = escapeText(project.status || "Completed");
-      const url = escapeText(project.url || "");
-      const repoUrl = escapeText(project.repoUrl || "");
+    function filterProjects() {
+      const searchTerm = document.getElementById("project-search").value.toLowerCase();
+      const langFilter = document.getElementById("language-filter").value;
 
-      const tagsSource = Array.isArray(project.stack) && project.stack.length > 0
-        ? project.stack
-        : Array.isArray(project.languages)
-          ? project.languages
-          : [];
+      filteredProjects = PROJECTS.filter(p => {
+        const matchesSearch =
+          p.title.toLowerCase().includes(searchTerm) ||
+          p.summary.toLowerCase().includes(searchTerm);
+        const matchesLang = langFilter === "All" || p.languages.includes(langFilter);
+        return matchesSearch && matchesLang;
+      });
 
-      const stackMarkup = tagsSource
-        .map((item) => `<span class="project-tag">${escapeText(item)}</span>`)
-        .join("");
+      currentPage = 1;
+    }
 
-      const actionsMarkup = [
-        url ? `<a class="project-link" href="${url}">Open</a>` : "",
-        repoUrl
-          ? `<a class="project-repo" href="${repoUrl}" target="_blank" rel="noopener noreferrer">Source</a>`
-          : ""
-      ]
-        .filter(Boolean)
-        .join("");
+    function render() {
+      filterProjects();
 
-      return `
-        <article class="project-item" data-category="${category}" data-status="${status}">
+      const start = (currentPage - 1) * ITEMS_PER_PAGE;
+      const end = start + ITEMS_PER_PAGE;
+      const paginatedItems = filteredProjects.slice(start, end);
+
+      document.getElementById("project-count").textContent =
+        `Showing ${Math.min(paginatedItems.length, filteredProjects.length)} of ${filteredProjects.length} projects`;
+
+      const grid = document.getElementById("projects-grid");
+      grid.innerHTML = paginatedItems.map(p => `
+        <article class="project-item">
           <div class="project-meta">
-            <span class="project-category">${category}</span>
-            <span class="project-status">${status}</span>
+            <span class="project-category">${p.category}</span>
+            <span class="project-status">${p.status}</span>
           </div>
-          <h3 class="project-title">${title}</h3>
-          <p class="project-summary">${summary}</p>
-          <div class="project-stack">${stackMarkup}</div>
-          ${actionsMarkup ? `<div class="project-actions">${actionsMarkup}</div>` : ""}
+          <h3 class="project-title">${p.title}</h3>
+          <p class="project-summary">${p.summary}</p>
+          <div class="project-stack">
+            ${p.languages.map(l => `<span class="project-tag">${l}</span>`).join("")}
+          </div>
+          <div class="project-actions">
+            ${buildActionButtons(p)}
+          </div>
         </article>
-      `;
-    }
+      `).join("");
 
-    function renderCounter(visibleCount, addedTotalCount) {
-      const countEl = document.querySelector(PORTFOLIO_CONFIG.countSelector);
-      if (!countEl) return;
-
-      const safeVisible = Math.max(0, Number(visibleCount) || 0);
-      const safeTotal = Math.max(0, Number(addedTotalCount) || 0);
-      const noun = safeTotal === 1 ? "project" : "projects";
-
-      countEl.textContent = `Showing ${safeVisible} of ${safeTotal} ${noun}`;
-    }
-
-    function renderPortfolio() {
-      const list = Array.isArray(window.PROJECTS)
-        ? window.PROJECTS
-        : typeof PROJECTS !== "undefined" && Array.isArray(PROJECTS)
-          ? PROJECTS
-          : [];
-
-      const addedProjects = list.filter(isFilledProject);
-      const visibleProjects = addedProjects.filter(matchesActiveFilters);
-
-      renderCounter(visibleProjects.length, addedProjects.length);
-
-      const gridEl = document.querySelector(PORTFOLIO_CONFIG.gridSelector);
-      if (!gridEl) return;
-
-      gridEl.innerHTML =
-        visibleProjects.length > 0
-          ? visibleProjects.map(formatProjectCard).join("")
-          : PORTFOLIO_CONFIG.emptyMessage;
+      const totalPages = Math.ceil(filteredProjects.length / ITEMS_PER_PAGE) || 1;
+      document.getElementById("page-indicator").textContent = `Page ${currentPage} of ${totalPages}`;
+      document.getElementById("prev-page").disabled = currentPage === 1;
+      document.getElementById("next-page").disabled = currentPage === totalPages;
     }
 
     function setupListeners() {
-      const searchEl = document.querySelector(PORTFOLIO_CONFIG.searchSelector);
-      const languageEl = document.querySelector(PORTFOLIO_CONFIG.languageSelector);
-      const categoryEl = document.querySelector(PORTFOLIO_CONFIG.categorySelector);
-      const statusEl = document.querySelector(PORTFOLIO_CONFIG.statusSelector);
-      const resetEl = document.querySelector(PORTFOLIO_CONFIG.resetSelector);
+      document.getElementById("project-search").addEventListener("input", () => {
+        render();
+      });
 
-      if (searchEl) {
-        searchEl.addEventListener("input", (event) => {
-          viewState.search = event.target.value || "";
-          renderPortfolio();
-        });
-      }
+      document.getElementById("language-filter").addEventListener("change", () => {
+        render();
+      });
 
-      if (languageEl) {
-        languageEl.addEventListener("change", (event) => {
-          const val = String(event.target.value || "all").toLowerCase();
-          viewState.language = val === "all" ? "all" : val;
-          renderPortfolio();
-        });
-      }
+      document.getElementById("reset-filters").addEventListener("click", () => {
+        document.getElementById("project-search").value = "";
+        document.getElementById("language-filter").value = "All";
+        render();
+      });
 
-      if (categoryEl) {
-        categoryEl.addEventListener("change", (event) => {
-          const val = String(event.target.value || "all").toLowerCase();
-          viewState.category = val === "all" ? "all" : val;
-          renderPortfolio();
-        });
-      }
+      document.getElementById("prev-page").addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          render();
+        }
+      });
 
-      if (statusEl) {
-        statusEl.addEventListener("change", (event) => {
-          const val = String(event.target.value || "all").toLowerCase();
-          viewState.status = val === "all" ? "all" : val;
-          renderPortfolio();
-        });
-      }
-
-      if (resetEl) {
-        resetEl.addEventListener("click", () => {
-          viewState.search = "";
-          viewState.language = "all";
-          viewState.category = "all";
-          viewState.status = "all";
-          if (searchEl) searchEl.value = "";
-          if (languageEl) languageEl.value = "All";
-          if (categoryEl) categoryEl.value = "All";
-          if (statusEl) statusEl.value = "All";
-          renderPortfolio();
-        });
-      }
+      document.getElementById("next-page").addEventListener("click", () => {
+        const totalPages = Math.ceil(filteredProjects.length / ITEMS_PER_PAGE);
+        if (currentPage < totalPages) {
+          currentPage++;
+          render();
+        }
+      });
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      setupListeners();
-      renderPortfolio();
-    });
+    document.addEventListener("DOMContentLoaded", init);
   </script>
 </body>
 </html>
